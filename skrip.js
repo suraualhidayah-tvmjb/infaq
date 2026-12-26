@@ -34,16 +34,35 @@ function paparKutipan(t, k, tarikh) {
   $('#peratus').textContent = Math.floor(t / k * 100) + '%';
   $('#baki').textContent = rm(Math.max(0, k - t));
   $('#tarikh').textContent = tarikh;
+  $('#lot-siap').textContent = Math.floor(t / LOT);
+  $('#lot-baki').textContent = Math.max(0, Math.ceil(k / LOT) - Math.floor(t / LOT));
   $('#bar').style.width = Math.min(100, t / k * 100) + '%';
   return true;
 }
 const ambilJson = (u, o) => fetch(u, o).then(r => r.ok ? r.json() : Promise.reject());
-ambilJson('data.json', { cache: 'no-store' }).then(d => paparKutipan(Number(d.terkumpul), Number(d.kos), d.kemas_kini)).catch(() => {}).then(() => {
-  if (!LAMAN_SEBENAR || !KUTIPAN_API) return;
+function kutipanExcel() {
   return ambilJson(KUTIPAN_API + '?data=json').then(d => {
     // jumlah yang lebih rendah bermakna Excel sedang ditukar atau tidak lengkap, jadi data.json kekal
     if (paparKutipan(Number(d.jumlah), Number(d.kos), d.kemasKiniTeks)) langsung = d.senarai.map(x => ({ tarikh: x.tarikh, masa: x.masa, nama: x.nama, rm: x.jumlah }));
   });
+}
+/* kaunter pelawat: satu peranti dikira sekali sehari. Yang disimpan hanya tarikh, dalam pelayar pelawat sendiri */
+function kiraPelawat() {
+  const hari = new Date().toDateString();
+  let baharu = 1;
+  try { if (localStorage.getItem('lawatan') === hari) baharu = 0; } catch {}
+  return ambilJson(KUTIPAN_API + '?lawatan=' + baharu).then(r => {
+    try { localStorage.setItem('lawatan', hari); } catch {}
+    if (r.pelawat) {
+      $('#pelawat').textContent = r.pelawat.toLocaleString('en-MY') + ' pelawat sejak ' + r.sejak;
+      $('#pelawat').hidden = false;
+    }
+    if (r.basi) return kutipanExcel(); // Excel baru ditukar
+  });
+}
+ambilJson('data.json', { cache: 'no-store' }).then(d => paparKutipan(Number(d.terkumpul), Number(d.kos), d.kemas_kini)).catch(() => {}).then(() => {
+  if (!LAMAN_SEBENAR || !KUTIPAN_API) return;
+  return kutipanExcel().catch(() => {}).then(kiraPelawat);
 }).catch(() => {});
 
 /* menu telefon */
@@ -75,9 +94,9 @@ const borang = $('#borang-resit'), slip = $('#r-slip');
 const simulasi = !LAMAN_SEBENAR;
 if (!simulasi && !RESIT_API) $$('[data-resit], [data-ada-resit]').forEach(e => { e.hidden = true; });
 $('#pratonton-resit').hidden = !simulasi;
-// Bingkai pratonton tidak boleh berpindah halaman, jadi contoh halaman Bendahari dibuka dalam tetingkap
 // dibuka dalam bingkai (pautan Apps Script lama): log masuk di tab sendiri, dengan alamat laman kelihatan
 if (window.top !== window) $('.masuk-ajk').target = '_blank';
+// Bingkai pratonton tidak boleh berpindah halaman, jadi contoh halaman Bendahari dibuka dalam tetingkap
 if (simulasi) $('.masuk-ajk').onclick = e => {
   e.preventDefault();
   const d = $('#halaman-ajk'), f = document.createElement('iframe');
@@ -92,6 +111,8 @@ $$('[data-resit]').forEach(b => b.onclick = () => {
   buka($('#resit'));
   $('#resit').scrollTop = 0;
 });
+// pautan terus ke borang, digunakan oleh butang Resit pada laman Apps Script
+if (location.hash === '#minta-resit' && (simulasi || RESIT_API)) $('[data-resit]').click();
 function nomborTelefon() {
   const kod = $('#r-kod').value;
   let n = $('#r-telefon').value.trim();
@@ -311,3 +332,20 @@ $$('.lot button').forEach(b => b.onclick = () => {
   if (lain) $('#bil-lot').focus();
 });
 $('#bil-lot').oninput = e => pilihLot(e.target.value);
+
+/* pasang sebagai app: Android dan Chrome memberi isyarat apabila laman boleh dipasang; iPhone perlu melalui menu Kongsi */
+const kadApp = $('#pasang-app'), butangApp = $('button', kadApp);
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  kadApp.hidden = false;
+  butangApp.onclick = async () => { kadApp.hidden = true; await e.prompt(); };
+});
+addEventListener('appinstalled', () => { kadApp.hidden = true; pesan('App sudah dipasang'); });
+if (/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone && window.top === window) {
+  $('p', kadApp).textContent = 'Dalam Safari, tekan ikon Kongsi, kemudian pilih "Add to Home Screen".';
+  butangApp.hidden = true;
+  kadApp.hidden = false;
+}
+
+/* bar bawah telefon hanya selepas muka depan, supaya butang di muka depan tidak terlindung */
+new IntersectionObserver(e => $('#bar-bawah').classList.toggle('sorok', e.at(-1).isIntersecting), { threshold: .05 }).observe($('#kutipan'));
