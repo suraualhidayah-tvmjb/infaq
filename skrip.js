@@ -350,7 +350,8 @@ if (/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone && window.t
 /* bar bawah telefon hanya selepas muka depan, supaya butang di muka depan tidak terlindung */
 new IntersectionObserver(e => $('#bar-bawah').classList.toggle('sorok', e.at(-1).isIntersecting), { threshold: .05 }).observe($('#kutipan'));
 
-/* kotak makluman: infaq RM1 dan RM5 yang terkini dahulu, kemudian 18 infaq terkini RM50 ke atas. Berhenti jika ditutup pelawat */
+/* kotak makluman: satu infaq RM1 dan satu RM5 dahulu, kemudian 18 infaq RM50 ke atas. Semuanya dipilih rawak daripada senarai
+   sebenar pada setiap kunjungan, dan kotak pertama tidak sama dengan kunjungan sebelumnya. Berhenti jika ditutup pelawat */
 function bilaInfaq(d) {
   const kini = Date.now(), hari = 864e5, waktu = Date.parse(d.tarikh + 'T' + (d.masa || '00:00') + ':00+08:00');
   const beza = Math.floor((kini + 288e5) / hari) - Date.parse(d.tarikh) / hari; // hari kalendar waktu Malaysia
@@ -358,6 +359,16 @@ function bilaInfaq(d) {
   if (beza === 1) return 'semalam';
   const minit = d.masa ? Math.floor((kini - waktu) / 6e4) : -1;
   return minit < 1 ? 'hari ini' : minit < 60 ? minit + ' minit lepas' : Math.floor(minit / 60) + ' jam lepas';
+}
+const kocok = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function pilihInfaq(semua) {
+  const teks = d => d.nama + d.rm + d.tarikh;
+  let dulu = '';
+  try { dulu = localStorage.getItem('makluman-dulu'); } catch {}
+  const kecil = kocok([1, 5].map(n => kocok(semua.filter(d => d.rm === n && teks(d) !== dulu))[0]).filter(Boolean));
+  const pilihan = [...kecil, ...kocok(semua.filter(d => d.rm >= 50).slice(0, 60)).slice(0, 18)];
+  try { if (pilihan[0]) localStorage.setItem('makluman-dulu', teks(pilihan[0])); } catch {}
+  return pilihan;
 }
 async function maklumInfaq() {
   const m = $('#makluman'), tunggu = ms => new Promise(r => setTimeout(r, ms));
@@ -369,8 +380,7 @@ async function maklumInfaq() {
     try { sessionStorage.setItem('makluman', 'tutup'); } catch {}
   };
   await tunggu(5000);
-  const semua = langsung || await ambilJson('derma.json');
-  const senarai = [...[1, 5].map(n => semua.find(d => d.rm === n)).filter(Boolean), ...semua.filter(d => d.rm >= 50).slice(0, 18)];
+  const senarai = pilihInfaq(langsung || await ambilJson('derma.json'));
   for (const d of senarai) {
     while (document.hidden || $('dialog[open]')) await tunggu(1000);
     if (tutup) return;
@@ -379,7 +389,7 @@ async function maklumInfaq() {
     m.classList.add('papar');
     await tunggu(6000);
     m.classList.remove('papar');
-    await tunggu(9000);
+    await tunggu(3000);
   }
 }
 maklumInfaq().catch(() => {});
