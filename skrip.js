@@ -1,0 +1,303 @@
+'use strict';
+// Angka utama dibaca dari data.json, senarai penyumbang dari derma.json.
+const $ = (s, a = document) => a.querySelector(s), $$ = (s, a = document) => [...a.querySelectorAll(s)];
+const AKAUN = '01041010029289';
+const LOT = 50;
+// Pada laman sebenar video dimainkan di sini. Pratonton menyekat YouTube, jadi video dibuka di YouTube.
+const LAMAN_SEBENAR = location.hostname.endsWith('github.io');
+const rm = n => 'RM' + n.toLocaleString('en-MY', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const BULAN = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogos', 'Sep', 'Okt', 'Nov', 'Dis'];
+const tarikhPendek = t => { const [, b, h] = t.split('-'); return +h + ' ' + BULAN[b - 1]; };
+function masa12(m) {
+  if (!m) return '-';
+  const [j, n] = m.split(':').map(Number);
+  const w = j < 12 ? 'pagi' : j < 14 ? 'tgh' : j < 19 ? 'ptg' : 'mlm';
+  return (j % 12 || 12) + ':' + String(n).padStart(2, '0') + ' ' + w;
+}
+let masaPesan;
+function pesan(teks) {
+  const p = $('#pesan');
+  // lapisan popover supaya pesanan kelihatan di atas tetingkap
+  if (p.hidePopover) { if (p.matches(':popover-open')) p.hidePopover(); p.textContent = teks; p.showPopover(); }
+  else { p.textContent = teks; p.hidden = false; }
+  clearTimeout(masaPesan);
+  masaPesan = setTimeout(() => { if (p.hidePopover) p.hidePopover(); else p.hidden = true; }, 3500);
+}
+
+/* angka kutipan */
+fetch('data.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
+  const t = Number(d.terkumpul), k = Number(d.kos);
+  if (!(t >= 0 && k > 0)) return;
+  $('#terkumpul').textContent = rm(t);
+  $('#kos').textContent = rm(k);
+  $('#peratus').textContent = Math.floor(t / k * 100) + '%';
+  $('#baki').textContent = rm(Math.max(0, k - t));
+  $('#tarikh').textContent = d.kemas_kini;
+  $('#bar').style.width = Math.min(100, t / k * 100) + '%';
+}).catch(() => {});
+
+/* menu telefon */
+const menu = $('#menu'), bukaMenu = $('#buka-menu');
+const tetapMenu = b => { menu.classList.toggle('buka', b); bukaMenu.setAttribute('aria-expanded', b); bukaMenu.textContent = b ? 'Tutup' : 'Menu'; };
+bukaMenu.onclick = () => tetapMenu(!menu.classList.contains('buka'));
+menu.addEventListener('click', e => { if (e.target.closest('a')) tetapMenu(false); });
+
+/* tetingkap */
+function buka(d) { d.showModal(); document.body.classList.add('kunci'); }
+$$('dialog').forEach(d => {
+  d.addEventListener('close', () => document.body.classList.remove('kunci'));
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-tutup]')) d.close(); });
+});
+$$('[data-qr]').forEach(b => b.onclick = () => buka($('#kod-qr')));
+/* salin nombor akaun dan simpan QR */
+$$('[data-salin]').forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText(AKAUN); pesan('Nombor akaun disalin'); }
+  catch { pesan('Tekan lama pada nombor akaun untuk menyalin'); }
+});
+$$('[data-simpan]').forEach(a => a.addEventListener('click', e => {
+  if (!LAMAN_SEBENAR) { e.preventDefault(); pesan('Dalam pratonton, tekan lama pada kod QR untuk menyimpannya'); }
+}));
+
+/* minta resit: RESIT_API ditetapkan dalam tetapan.js */
+const HAD_SLIP = 8 * 1024 * 1024;
+const borang = $('#borang-resit'), slip = $('#r-slip');
+// Laman sebenar tanpa pautan penyimpanan: butang disorok supaya tiada permohonan yang hilang
+const simulasi = !LAMAN_SEBENAR;
+if (!simulasi && !RESIT_API) $$('[data-resit], [data-ada-resit]').forEach(e => { e.hidden = true; });
+$('#pratonton-resit').hidden = !simulasi;
+// Bingkai pratonton tidak boleh berpindah halaman, jadi contoh halaman Bendahari dibuka dalam tetingkap
+if (simulasi) $('.masuk-ajk').onclick = e => {
+  e.preventDefault();
+  const d = $('#halaman-ajk'), f = document.createElement('iframe');
+  f.src = 'bendahari.html'; f.title = 'Halaman Bendahari';
+  d.append(f); buka(d);
+  d.addEventListener('close', () => f.remove(), { once: true });
+};
+$$('[data-resit]').forEach(b => b.onclick = () => {
+  tetapMenu(false);
+  if (!$('#resit-berjaya').hidden) { $('#resit-berjaya').hidden = true; borang.hidden = false; }
+  $('#r-tarikh').max = new Date(Date.now() + 288e5).toISOString().slice(0, 10); // hari ini, waktu Malaysia
+  buka($('#resit'));
+  $('#resit').scrollTop = 0;
+});
+function nomborTelefon() {
+  const kod = $('#r-kod').value;
+  let n = $('#r-telefon').value.trim();
+  const penuh = n.startsWith('+');
+  n = n.replace(/\D/g, '');
+  if (penuh || (kod === '60' && n.startsWith('60'))) { if (!n.startsWith(kod)) return ''; n = n.slice(kod.length); }
+  n = n.replace(/^0+/, '');
+  return (kod === '60' ? /^1\d{8,9}$/ : /^\d{6,12}$/).test(n) && kod.length + n.length <= 15 ? '+' + kod + n : '';
+}
+const jumlahResit = () => $('#r-jumlah').value.replace(/^\s*rm/i, '').replace(/[\s,]/g, '');
+const SEMAK = {
+  nama: () => $('#r-nama').value.trim().length < 2 && 'Sila masukkan nama anda.',
+  emel: () => !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('#r-emel').value.trim()) && 'Sila masukkan emel yang betul, contoh nama@gmail.com.',
+  telefon: () => !nomborTelefon() && ($('#r-kod').value === '60' ? 'Sila masukkan nombor telefon bimbit yang betul, contoh 012-345 6789.' : 'Sila masukkan nombor telefon yang betul.'),
+  slip: () => {
+    const f = slip.files[0];
+    if (!f) return 'Sila muat naik slip transaksi.';
+    if (!['image/jpeg', 'image/png', 'application/pdf'].includes(f.type)) return 'Slip mesti gambar JPG, PNG atau fail PDF.';
+    return f.size > HAD_SLIP && 'Fail ini melebihi 8 MB. Sila pilih fail yang lebih kecil.';
+  },
+  jumlah: () => { const j = jumlahResit(); return !(/^\d+(\.\d{1,2})?$/.test(j) && +j > 0 && +j < 1e6) && 'Sila masukkan jumlah dalam angka, contoh 50 atau 50.50.'; },
+  tarikh: () => { const v = $('#r-tarikh').validity; return !v.valid && (v.rangeOverflow ? 'Tarikh tidak boleh selepas hari ini.' : 'Sila pilih tarikh pindahan.'); },
+  masa: () => !$('#r-masa').value && 'Sila masukkan masa yang tertera pada slip.',
+};
+function semakMedan(n) {
+  const r = SEMAK[n]() || '';
+  $('#ralat-' + n).textContent = r;
+  if (r) $('#r-' + n).setAttribute('aria-invalid', 'true'); else $('#r-' + n).removeAttribute('aria-invalid');
+  return !r;
+}
+Object.keys(SEMAK).forEach(n => {
+  const m = $('#r-' + n);
+  m.addEventListener('change', () => { if (m.value || m.hasAttribute('aria-invalid')) semakMedan(n); });
+  m.addEventListener('input', () => { if (m.hasAttribute('aria-invalid')) semakMedan(n); });
+});
+$('#r-kod').onchange = () => { if ($('#r-telefon').value) semakMedan('telefon'); };
+let urlSlip = '';
+function tunjukSlip() {
+  const f = slip.files[0], g = $('#imej-slip');
+  if (urlSlip) URL.revokeObjectURL(urlSlip);
+  urlSlip = f && f.type.startsWith('image/') ? URL.createObjectURL(f) : '';
+  g.hidden = !urlSlip;
+  if (urlSlip) g.src = urlSlip; else g.removeAttribute('src');
+  $('#nama-slip').textContent = f ? f.name + ' (' + (f.size < 1e6 ? Math.max(1, Math.round(f.size / 1e3)) + ' KB' : (f.size / 1048576).toFixed(1) + ' MB') + '). Tekan untuk tukar.' : 'Pilih gambar atau PDF slip, maksimum 8 MB';
+}
+slip.addEventListener('change', tunjukSlip);
+const keBase64 = f => new Promise((ya, tidak) => { const r = new FileReader(); r.onload = () => ya(r.result.split(',')[1]); r.onerror = tidak; r.readAsDataURL(f); });
+async function hantarResit(d) {
+  if (simulasi) { await new Promise(r => setTimeout(r, 700)); return { ok: true }; }
+  // text/plain supaya pelayar tidak menghantar permintaan OPTIONS, yang tidak disokong oleh Apps Script
+  const r = await fetch(RESIT_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...d, slip: await keBase64(slip.files[0]) }) });
+  return r.json();
+}
+borang.onsubmit = async e => {
+  e.preventDefault();
+  const b = $('#hantar-resit'), salah = Object.keys(SEMAK).filter(n => !semakMedan(n));
+  $('#ralat-hantar').textContent = '';
+  if (b.disabled) return;
+  if (salah.length) { $('#r-' + salah[0]).focus(); return; }
+  const nama = $('#r-nama').value.trim(), emel = $('#r-emel').value.trim();
+  b.disabled = true; b.textContent = 'Menghantar...';
+  try {
+    const h = await hantarResit({ nama, emel, telefon: nomborTelefon(), jumlah: jumlahResit(), tarikh: $('#r-tarikh').value, masa: $('#r-masa').value.slice(0, 5), akaun: $('#r-akaun').value.trim(), nota: $('#r-nota').value.trim(), laman: borang.elements.laman.value });
+    if (!h.ok) { $('#ralat-hantar').textContent = h.ralat || 'Permohonan tidak dapat dihantar. Sila cuba lagi.'; return; }
+    $('#nama-pemohon').textContent = nama;
+    $('#butiran-berjaya').textContent = simulasi
+      ? 'Ini contoh sahaja, tiada apa yang dihantar. Di laman sebenar, penyumbang akan melihat nombor rujukan dan makluman bahawa resit dihantar ke ' + emel + ' selepas Bendahari mengesahkan pindahan itu.'
+      : 'Permohonan anda telah diterima. Nombor rujukan: ' + h.rujukan + '. Resit akan dihantar ke ' + emel + ' selepas Bendahari mengesahkan pindahan anda dalam rekod bank.';
+    borang.reset(); tunjukSlip(); borang.hidden = true;
+    $('#resit-berjaya').hidden = false; $('#resit-berjaya').focus(); $('#resit').scrollTop = 0;
+  } catch {
+    $('#ralat-hantar').textContent = 'Permohonan tidak dapat dihantar. Semak sambungan internet dan cuba lagi, atau hubungi Bendahari di 010-803 8100.';
+  } finally { b.disabled = false; b.textContent = 'Hantar permohonan'; }
+};
+
+/* senarai penyumbang */
+let derma = null, papar = 20;
+function tapis() {
+  const n = $('#cari').value.trim().toUpperCase().slice(0, 3), t = $('#pilih-tarikh').value;
+  return derma.filter(d => (!n || d.nama.startsWith(n)) && (!t || d.tarikh === t));
+}
+function lukisSenarai() {
+  const s = tapis();
+  $('#baris').replaceChildren(...s.slice(0, papar).map(d => {
+    const tr = document.createElement('tr');
+    [tarikhPendek(d.tarikh), masa12(d.masa), d.nama, rm(d.rm).slice(2)].forEach(x => { tr.insertCell().textContent = x; });
+    return tr;
+  }));
+  $('#bil').textContent = s.length ? s.length + ' sumbangan' : 'Tiada sumbangan yang sepadan';
+  $('#jumlah-tapis').textContent = rm(s.reduce((a, d) => a + d.rm, 0));
+  $('#muat-lagi').hidden = s.length <= papar;
+}
+function lukisCarta() {
+  const hari = {};
+  derma.forEach(d => { hari[d.tarikh] = (hari[d.tarikh] || 0) + d.rm; });
+  let j = 0;
+  const T = Object.keys(hari).sort().map(t => ({ t, rm: hari[t], j: j += hari[t], h: Date.parse(t) / 864e5 }));
+  const a = T[0], z = T[T.length - 1], atas = Math.ceil(z.j / 1e4) * 1e4, K = 46, L = 600, Y0 = 280, Y1 = 24;
+  const x = h => K + (h - a.h) / (z.h - a.h || 1) * (L - K - 18), y = v => Y0 - v / atas * (Y0 - Y1);
+  // garis bertangga: jumlah hanya naik pada hari ada sumbangan
+  let garis = 'M' + x(a.h) + ' ' + y(a.j);
+  T.slice(1).forEach(p => { garis += 'H' + x(p.h) + 'V' + y(p.j); });
+  const paksi = [0, atas / 2, atas].map(v => '<path d="M' + K + ' ' + y(v) + 'H' + L + '" stroke="#cfdccb"/><text x="' + (K - 8) + '" y="' + (y(v) + 5) + '" text-anchor="end">' + v / 1000 + 'k</text>').join('');
+  const label = [a, T.find(p => p.h - a.h > (z.h - a.h) * .45) || z, z].map((p, i) => '<text x="' + x(p.h) + '" y="306" text-anchor="' + ['start', 'middle', 'end'][i] + '">' + tarikhPendek(p.t) + '</text>').join('');
+  $('#carta').innerHTML = paksi + label + '<path d="' + garis + 'V' + Y0 + 'H' + x(a.h) + 'Z" fill="#e6f1de"/><path d="' + garis + '" fill="none" stroke="#17643a" stroke-width="3"/><path id="tanda" stroke="#0b3322" stroke-width="1.5"/><circle id="titik" r="7" fill="#17643a" stroke="#fff" stroke-width="2"/>';
+  const pilih = p => {
+    $('#tanda').setAttribute('d', 'M' + x(p.h) + ' ' + Y1 + 'V' + Y0);
+    $('#titik').setAttribute('cx', x(p.h)); $('#titik').setAttribute('cy', y(p.j));
+    $('#baca').textContent = tarikhPendek(p.t) + ': ' + rm(p.rm) + ' diterima, jumlah terkumpul ' + rm(p.j);
+  };
+  const ikut = e => { const r = $('#carta').getBoundingClientRect(), px = (e.clientX - r.left) / r.width * 610; pilih(T.reduce((m, p) => Math.abs(x(p.h) - px) < Math.abs(x(m.h) - px) ? p : m)); };
+  $('#carta').onpointermove = ikut; $('#carta').onpointerdown = ikut;
+  pilih(z);
+}
+async function bukaPenyumbang() {
+  buka($('#penyumbang'));
+  if (derma) return;
+  try {
+    const r = await fetch('derma.json', { cache: 'no-store' });
+    if (!r.ok) throw 0;
+    derma = await r.json();
+    [...new Set(derma.map(d => d.tarikh))].forEach(t => $('#pilih-tarikh').add(new Option(tarikhPendek(t), t)));
+    lukisSenarai(); lukisCarta();
+  } catch { derma = null; $('#bil').textContent = 'Senarai tidak dapat dimuatkan. Sila cuba lagi.'; }
+}
+$$('[data-penyumbang]').forEach(b => b.onclick = bukaPenyumbang);
+$('#cari').oninput = $('#pilih-tarikh').onchange = () => { if (derma) { papar = 20; lukisSenarai(); } };
+$('#muat-lagi').onclick = () => { papar += 20; lukisSenarai(); };
+
+/* garis masa: yang terkini di atas, jadi tambah langkah baharu di awal garis-masa.json */
+const BULAN_PENUH = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+const buat = (nama, kelas, teks) => { const e = document.createElement(nama); if (kelas) e.className = kelas; if (teks) e.textContent = teks; return e; };
+function imej(src, alt) { const g = new Image(); g.loading = 'lazy'; g.alt = alt; g.src = src; return g; }
+function lihatLangkah(l, penuh) {
+  $('#tajuk-gambar').textContent = l.tajuk;
+  $('#butiran-gambar').textContent = penuh + '. ' + l.butiran;
+  $('#gambar-besar').replaceChildren(...l.gambar.map((g, n) => imej(g, l.tajuk + ', gambar ' + (n + 1))));
+  buka($('#lihat'));
+  $('#lihat').scrollTop = 0;
+}
+function lukisLangkah(l, terkini) {
+  const [t, b, h] = l.tarikh.split('-'), hari = h ? +h + ' ' : '', penuh = hari + BULAN_PENUH[b - 1] + ' ' + t, ada = l.gambar.length;
+  const li = buat('li', terkini ? 'terkini' : ''), bila = buat('time', 'bila', penuh);
+  bila.dateTime = l.tarikh;
+  if (terkini) bila.append(buat('em', '', 'Terkini'));
+  const kad = buat(ada ? 'button' : 'div', 'kad'), muka = buat('span', ada ? 'muka ada' : 'muka', ada ? '' : hari + BULAN[b - 1]), isi = buat('span', 'isi-kad');
+  if (ada) muka.append(imej(l.gambar[0], '')); else muka.setAttribute('aria-hidden', 'true');
+  isi.append(buat('b', '', l.tajuk), buat('span', '', l.butiran));
+  if (ada) { isi.append(buat('i', '', 'Lihat ' + ada + ' gambar')); kad.onclick = () => lihatLangkah(l, penuh); }
+  kad.append(muka, isi);
+  li.append(bila, kad);
+  return li;
+}
+fetch('garis-masa.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject())
+  .then(L => $('#garis-masa').replaceChildren(...L.map((l, i) => lukisLangkah(l, i === 0))))
+  .catch(() => $('#garis-masa').replaceWith(buat('p', '', 'Garis masa tidak dapat dimuatkan. Sila muat semula laman.')));
+
+/* sebab bertukar */
+const sebab = $$('.sebab > div'), titik = $$('.pilih-sebab button');
+let kini = 0;
+const tukarSebab = i => { kini = i; sebab.forEach((d, n) => d.classList.toggle('kini', n === i)); titik.forEach((b, n) => b.setAttribute('aria-pressed', n === i)); };
+let putar = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : setInterval(() => tukarSebab((kini + 1) % sebab.length), 7000);
+titik.forEach((b, i) => b.onclick = () => { clearInterval(putar); tukarSebab(i); });
+
+/* plan 3D: model dimuat hanya apabila diminta */
+const pentas = $('#pentas');
+let fasa = 1;
+let bingkai = null, sedia = false;
+const hantar = m => { if (sedia) bingkai.contentWindow.postMessage({ surau: m }, '*'); };
+function muatModel() {
+  if (bingkai) return;
+  $('#mula-3d').textContent = 'Memuatkan model...'; $('#mula-3d').disabled = true;
+  bingkai = document.createElement('iframe');
+  bingkai.title = 'Model 3D surau baharu'; bingkai.src = 'model.html#benam';
+  pentas.prepend(bingkai);
+}
+addEventListener('message', e => {
+  if (!bingkai || e.source !== bingkai.contentWindow || !e.data) return;
+  const s = e.data.surau;
+  if (s === 'sedia') { sedia = true; $('#poster').hidden = $('#mula-3d').hidden = true; hantar({ fasa }); }
+  if (s === 'gagal') { bingkai.remove(); bingkai = null; $('#mula-3d').textContent = 'Model 3D tidak disokong pada peranti ini'; }
+  if (s === 'fasa' && sedia) tandaFasa(e.data.fasa);
+  if (s === 'penuh') penuh(!pentas.classList.contains('penuh'));
+});
+// kad di bawah model dan panel dalam model sentiasa menunjukkan fasa yang sama
+function tandaFasa(n) { fasa = n; $$('[data-fasa]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.fasa === n)); }
+$('#mula-3d').onclick = muatModel;
+$$('[data-fasa]').forEach(b => b.onclick = () => {
+  tandaFasa(+b.dataset.fasa); muatModel(); hantar({ fasa });
+  pentas.scrollIntoView({ block: 'nearest' });
+});
+function penuh(b) { pentas.classList.toggle('penuh', b); document.body.classList.toggle('kunci', b); hantar({ penuh: b }); }
+addEventListener('keydown', e => { if (e.key === 'Escape' && pentas.classList.contains('penuh')) penuh(false); });
+
+/* video */
+$$('.main').forEach(a => a.addEventListener('click', e => {
+  if (!LAMAN_SEBENAR) return;
+  e.preventDefault();
+  const f = document.createElement('iframe'), d = document.createElement('div');
+  f.src = 'https://www.youtube-nocookie.com/embed/' + a.dataset.video + '?autoplay=1&rel=0';
+  f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true; f.title = a.getAttribute('aria-label');
+  d.className = 'main jalan'; d.append(f); a.replaceWith(d);
+}));
+
+/* doa */
+$('#amin').onclick = e => { e.target.textContent = 'Amin, ya Rabb'; e.target.disabled = true; $('#terima').hidden = false; };
+
+/* pilih lot */
+function pilihLot(n) {
+  n = Math.max(1, Math.min(636, Math.floor(n) || 1));
+  $('#ringgit').textContent = rm(n * LOT);
+  $('#kira').textContent = n + ' lot, setiap lot RM' + LOT;
+}
+$$('.lot button').forEach(b => b.onclick = () => {
+  $$('.lot button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const lain = !b.dataset.lot;
+  $('.lain').hidden = !lain;
+  pilihLot(lain ? $('#bil-lot').value : +b.dataset.lot);
+  if (lain) $('#bil-lot').focus();
+});
+$('#bil-lot').oninput = e => pilihLot(e.target.value);
