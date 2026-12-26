@@ -18,7 +18,7 @@
 <link rel="preload" as="font" type="font/woff2" href="fon/poppins-700.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fon/jakarta.woff2" crossorigin>
 <link rel="stylesheet" href="gaya.css">
-<link rel="stylesheet" href="muka.css">
+<link rel="stylesheet" href="muka.css?v=f3">
 </head>
 <body>
 <header class="atas"><div class="baris">
@@ -30,18 +30,29 @@
 <header class="m-depan" id="kutipan">
   <div class="m-gambar"><picture><source media="(max-width: 799px)" srcset="gambar/hero-telefon.webp"><img src="gambar/hero.webp" alt="Surau Al-Hidayah TVETMARA Johor Bahru dengan bumbung hijau, dilihat dari halaman surau" width="1500" height="1200" fetchpriority="high"></picture></div>
   <div class="m-bungkus m-isi"><div>
-    <h1>Hadiahkan ruang untuk satu lagi sujud</h1>
-    <p class="m-harga"><b>1 Lot = RM50</b><span>lantai solat baharu</span></p>
+    <h1 id="tajuk">Hadiahkan ruang untuk satu lagi sujud</h1>
+    <p class="m-harga"><b>1 Lot = RM50</b><span id="guna-lot">lantai dan bumbung</span></p>
     <div class="m-papan">
-      <p class="m-tajuk-papan">Jumlah terkumpul</p>
-      <p class="m-besar"><span id="terkumpul">RM26,508.79</span> <em id="peratus">83%</em></p>
-      <div class="m-bar" aria-hidden="true"><i id="bar" style="width:83.4%"></i></div>
-      <dl class="m-kos"><div><dt>Kos Fasa 1</dt><dd id="kos">RM31,779</dd></div><div><dt>Masih kurang</dt><dd id="baki">RM5,270.21</dd></div></dl>
+      <p class="m-siap" id="siap" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><span>Alhamdulillah, kutipan lantai sudah cukup</span></p>
+      <p class="m-tajuk-papan" id="tajuk-papan">Jumlah terkumpul</p>
+      <p class="m-besar"><span id="terkumpul">RM28,872.27</span></p>
+      <div id="dua-fasa">
+        <div class="m-dua" aria-hidden="true"><div class="m-bar" data-lebar="1" style="flex:31779"><i id="bar" style="width:90.9%"></i></div><div class="m-bar kosong" data-lebar="2" style="flex:38130"></div></div>
+        <dl class="m-dua m-dua-teks">
+          <div data-lebar="1" style="flex:31779"><dt>Fasa 1: Lantai</dt><dd id="peratus">90%</dd><dd class="kecil">kurang <span id="baki">RM2,906.73</span></dd></div>
+          <div data-lebar="2" style="flex:38130"><dt>Fasa 2: Bumbung</dt><dd class="emas-besar" data-kos2>RM38,130</dd><dd class="kecil">Anggaran kasar</dd></div>
+        </dl>
+      </div>
+      <div id="fasa-dua" hidden>
+        <div class="m-bar" aria-hidden="true"><i id="bar-2" style="width:0"></i></div>
+        <dl class="m-kos"><div><dt>Anggaran kasar</dt><dd data-kos2>RM38,130</dd></div><div><dt>Masih kurang</dt><dd id="baki-2">RM38,130</dd></div></dl>
+      </div>
       <dl class="m-kiraan">
-        <div><dd><b id="lot-siap">530</b> lot</dd><dt>Telah diwaqafkan</dt></div>
-        <div><dd><b id="lot-baki">106</b> lot</dd><dt>Masih diperlukan</dt></div>
+        <div><dd><b id="lot-kiri">59</b> lot</dd><dt id="teks-kiri">Lagi untuk lantai</dt></div>
+        <div><dd><b id="lot-kanan">763</b> lot</dd><dt id="teks-kanan">Untuk bumbung</dt></div>
       </dl>
-      <p class="m-kemas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>Kemas kini terakhir<b id="tarikh">25 Disember 2026, 11:19 malam</b></span></p>
+      <div class="m-kaki"><p class="m-kemas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 4 7-8M20 13V8h-5"/></svg><span><b id="hari-bil">53 infaq pada 26 Disember</b><span id="hari-rm">berjumlah RM2,363.48</span></span></p>
+      <p class="m-kemas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>Kemas kini terakhir<b id="tarikh">26 Disember 2026, 11:53 malam</b></span></p></div>
     </div>
     <div class="m-aksi">
       <a class="m-butang m-emas" href="#infaq">Jom infaq</a>
@@ -52,7 +63,7 @@
 </header>
 <main>
 <div class="jalur">
-<p>Satu lot lantai solat RM50. Jumlah lain juga diterima.</p>
+<p>Satu lot infaq RM50. Jumlah lain juga diterima.</p>
 <div class="akaun"><span>Bank Islam</span><b>01041010029289</b><button data-salin aria-label="Salin nombor akaun">Salin</button></div>
 </div>
 <div class="pintu">
@@ -68,8 +79,9 @@
 <div class="kini"><h2>Setiap Jumaat, saf melimpah hingga ke luar surau</h2><p>Jemaah solat di kaki lima, di luar surau dan di susur gajah. Mereka datang untuk Allah. Kita sediakan tempatnya.</p></div>
 <div><h2>Sejak Jumaat hari bekerja, jemaah semakin ramai</h2><p>Sejak awal 2025, saf di susur gajah sampai hingga ke Dewan Makan lama.</p></div>
 <div><h2>Lantai baharu memberi ruang untuk 8 saf lagi</h2><p>Lantai konkrit 48 × 36 kaki dibina di sebelah lantai luar yang sedia ada.</p></div>
+<div><h2>Lantai baharu masih perlukan bumbung</h2><p>Tanpa bumbung, jemaah di lantai itu terdedah kepada hujan dan panas. Fasa 2 memberi mereka teduhan.</p></div>
 </div>
-<div class="pilih-sebab" role="group" aria-label="Pilih sebab"><button aria-pressed="true" aria-label="Sebab 1"></button><button aria-pressed="false" aria-label="Sebab 2"></button><button aria-pressed="false" aria-label="Sebab 3"></button></div>
+<div class="pilih-sebab" role="group" aria-label="Pilih sebab"><button aria-pressed="true" aria-label="Sebab 1"></button><button aria-pressed="false" aria-label="Sebab 2"></button><button aria-pressed="false" aria-label="Sebab 3"></button><button aria-pressed="false" aria-label="Sebab 4"></button></div>
 <div class="jemaah"><div><b>±680</b>jemaah sekarang</div><div><b>±900</b>selepas siap</div></div>
 </div>
 </div></section>
@@ -80,7 +92,7 @@
 <img id="poster" src="gambar/pentas.webp" alt="Model surau dengan jemaah di lantai baharu berwarna emas" loading="lazy">
 <button class="butang emas mula" id="mula-3d">Buka model 3D</button>
 </div>
-<div class="kad-fasa"><button data-fasa="1" aria-pressed="true"><img src="gambar/fasa-1.webp" alt="" loading="lazy"><span><b>Lantai</b>Sedang dibina</span></button><button data-fasa="2" aria-pressed="false"><img src="gambar/fasa-2.webp" alt="" loading="lazy"><span><b>Bumbung</b>Fasa 2</span></button><button data-fasa="3" aria-pressed="false"><img src="gambar/fasa-3.webp" alt="" loading="lazy"><span><b>Dinding rendah</b>Fasa 3</span></button><button data-fasa="4" aria-pressed="false"><img src="gambar/fasa-4.webp" alt="" loading="lazy"><span><b>Jubin saf</b>Fasa 4</span></button><button data-fasa="5" aria-pressed="false"><img src="gambar/fasa-5.webp" alt="" loading="lazy"><span><b>Karpet</b>Fasa 5</span></button><button data-fasa="6" aria-pressed="false"><img src="gambar/fasa-6.webp" alt="" loading="lazy"><span><b>Penghawa dingin</b>Fasa 6</span></button></div>
+<div class="kad-fasa"><button data-fasa="1" aria-pressed="false"><img src="gambar/fasa-1.webp" alt="" loading="lazy"><span><b>Lantai</b>Sedang dibina</span></button><button data-fasa="2" aria-pressed="true"><img src="gambar/fasa-2.webp" alt="" loading="lazy"><span><b>Bumbung</b>Fasa seterusnya</span></button><button data-fasa="3" aria-pressed="false"><img src="gambar/fasa-3.webp" alt="" loading="lazy"><span><b>Dinding rendah</b>Fasa 3</span></button><button data-fasa="4" aria-pressed="false"><img src="gambar/fasa-4.webp" alt="" loading="lazy"><span><b>Jubin saf</b>Fasa 4</span></button><button data-fasa="5" aria-pressed="false"><img src="gambar/fasa-5.webp" alt="" loading="lazy"><span><b>Karpet</b>Fasa 5</span></button><button data-fasa="6" aria-pressed="false"><img src="gambar/fasa-6.webp" alt="" loading="lazy"><span><b>Penghawa dingin</b>Fasa 6</span></button></div>
 </div></section>
 
 <section class="video" id="video"><div class="isi">
@@ -93,7 +105,7 @@
 
 <section class="kerja" id="kerja"><div class="isi">
 <h2>Garis masa projek</h2>
-<p class="seterusnya"><b>Seterusnya</b> Lantai konkrit Fasa 1 dijadualkan siap pada 30 Disember 2026.</p>
+<p class="seterusnya"><b>Seterusnya</b> Lantai konkrit Fasa 1 dijadualkan siap pada 30 Disember 2026. Selepas itu, Fasa 2: bumbung.</p>
 <ol class="garis-masa" id="garis-masa"></ol>
 </div></section>
 
@@ -112,7 +124,7 @@
 <p class="ringgit" id="ringgit" aria-live="polite">RM50</p><p id="kira">1 lot, setiap lot RM50</p>
 <img class="gambar-lot" src="gambar/lot.webp" alt="Lantai baharu berwarna emas di sebelah lantai sedia ada" loading="lazy"></div>
 <div class="qr"><img loading="lazy" src="gambar/qr.webp" alt="Kod QR DuitNow Surau Al-Hidayah, Tabung Infaq Pembangunan"></div>
-<div><ol class="langkah"><li><b>Imbas QR</b>Guna aplikasi bank atau e‑dompet.</li><li><b>Semak nama penerima</b>Surau Al-Hidayah, Tabung Infaq Pembangunan.</li><li><b>Masukkan jumlah dan sahkan</b>Catatan pindahan: Lot Fasa 1.</li></ol>
+<div><ol class="langkah"><li><b>Imbas QR</b>Guna aplikasi bank atau e‑dompet.</li><li><b>Semak nama penerima</b>Surau Al-Hidayah, Tabung Infaq Pembangunan.</li><li><b>Masukkan jumlah dan sahkan</b>Catatan pindahan: <span id="catatan">Lot Fasa 1</span>.</li></ol>
 <p class="nombor">01041010029289</p><p>Bank Islam, Tetuan Surau Al-Hidayah IKM Johor Bahru</p>
 <button class="butang" data-salin>Salin nombor akaun</button><button class="butang garis" data-resit>Resit</button><a class="butang garis" data-simpan href="gambar/qr-duitnow.png" download="QR-Surau-Al-Hidayah.png">Simpan kod QR</a></div>
 </div>
@@ -166,7 +178,7 @@
 <dialog id="lihat" aria-labelledby="tajuk-gambar"><div class="kepala"><h2 id="tajuk-gambar"></h2><button data-tutup>Tutup</button></div><p id="butiran-gambar"></p><div id="gambar-besar"></div></dialog>
 <dialog id="halaman-ajk" aria-label="Contoh halaman Bendahari"><div class="kepala"><h2>Contoh halaman Bendahari</h2><button data-tutup>Tutup</button></div></dialog>
 <div id="pesan" role="status" popover="manual"></div>
-<script src="tetapan.js"></script>
-<script src="skrip.js"></script>
+<script src="tetapan.js?v=f3"></script>
+<script src="skrip.js?v=f3"></script>
 </body>
 </html>

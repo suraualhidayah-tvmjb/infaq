@@ -30,20 +30,50 @@ function paparKutipan(t, k, tarikh) {
   if (!(t >= terkumpul && k > 0)) return false;
   terkumpul = t;
   $('#terkumpul').textContent = rm(t);
-  $('#kos').textContent = rm(k);
-  $('#peratus').textContent = Math.floor(t / k * 100) + '%';
-  $('#baki').textContent = rm(Math.max(0, k - t));
   $('#tarikh').textContent = tarikh;
-  $('#lot-siap').textContent = Math.floor(t / LOT);
-  $('#lot-baki').textContent = Math.max(0, Math.ceil(k / LOT) - Math.floor(t / LOT));
-  $('#bar').style.width = Math.min(100, t / k * 100) + '%';
+  $$('[data-kos2]').forEach(e => { e.textContent = rm(FASA_2.kos); });
+  $$('[data-lebar]').forEach(e => { e.style.flex = e.dataset.lebar === '1' ? k : FASA_2.kos; });
+  const cukup = t >= k, lot = n => n.toLocaleString('en-MY');
+  $('#siap').hidden = $('#fasa-dua').hidden = !cukup;
+  $('#dua-fasa').hidden = cukup;
+  if (cukup) { // lantai sudah cukup: jumlah selebihnya dikira untuk bumbung
+    const t2 = t - k, siap = Math.floor(t2 / LOT);
+    $('#tajuk').textContent = 'Hadiahkan teduhan untuk satu lagi sujud';
+    $('#guna-lot').textContent = 'untuk bumbung';
+    $('#tajuk-papan').textContent = 'Terkumpul untuk bumbung';
+    $('#terkumpul').textContent = rm(t2);
+    $('#bar-2').style.width = Math.min(100, t2 / FASA_2.kos * 100) + '%';
+    $('#baki-2').textContent = rm(Math.max(0, FASA_2.kos - t2));
+    $('#lot-kiri').textContent = lot(siap); $('#teks-kiri').textContent = 'Telah diwaqafkan';
+    $('#lot-kanan').textContent = lot(Math.max(0, Math.ceil(FASA_2.kos / LOT) - siap)); $('#teks-kanan').textContent = 'Masih diperlukan';
+    $('#catatan').textContent = 'Lot Fasa 2';
+  } else {
+    $('#peratus').textContent = Math.floor(t / k * 100) + '%';
+    $('#baki').textContent = rm(k - t);
+    $('#bar').style.width = t / k * 100 + '%';
+    $('#lot-kiri').textContent = lot(Math.ceil(k / LOT) - Math.floor(t / LOT));
+    $('#lot-kanan').textContent = lot(Math.ceil(FASA_2.kos / LOT));
+  }
   return true;
+}
+// hari terkini yang ada sekurang-kurangnya 10 infaq, daripada senarai sebenar
+function paparHari(senarai) {
+  const hari = {};
+  senarai.forEach(d => { (hari[d.tarikh] = hari[d.tarikh] || []).push(d.rm); });
+  const t = Object.keys(hari).sort().reverse().find(x => hari[x].length >= 10);
+  if (!t) return;
+  const [, b, h] = t.split('-');
+  $('#hari-bil').textContent = hari[t].length + ' infaq pada ' + +h + ' ' + BULAN_PENUH[b - 1];
+  $('#hari-rm').textContent = 'berjumlah ' + rm(Math.round(hari[t].reduce((a, n) => a + n * 100, 0)) / 100);
 }
 const ambilJson = (u, o) => fetch(u, o).then(r => r.ok ? r.json() : Promise.reject());
 function kutipanExcel() {
   return ambilJson(KUTIPAN_API + '?data=json').then(d => {
     // jumlah yang lebih rendah bermakna Excel sedang ditukar atau tidak lengkap, jadi data.json kekal
-    if (paparKutipan(Number(d.jumlah), Number(d.kos), d.kemasKiniTeks)) langsung = d.senarai.map(x => ({ tarikh: x.tarikh, masa: x.masa, nama: x.nama, rm: x.jumlah }));
+    if (paparKutipan(Number(d.jumlah), Number(d.kos), d.kemasKiniTeks)) {
+      langsung = d.senarai.map(x => ({ tarikh: x.tarikh, masa: x.masa, nama: x.nama, rm: x.jumlah }));
+      paparHari(langsung);
+    }
   });
 }
 /* kaunter pelawat: satu peranti dikira sekali sehari. Yang disimpan hanya tarikh, dalam pelayar pelawat sendiri */
@@ -283,14 +313,14 @@ titik.forEach((b, i) => b.onclick = () => { clearInterval(putar); tukarSebab(i);
 
 /* plan 3D: model dimuat hanya apabila diminta */
 const pentas = $('#pentas');
-let fasa = 1;
+let fasa = 2;
 let bingkai = null, sedia = false;
 const hantar = m => { if (sedia) bingkai.contentWindow.postMessage({ surau: m }, '*'); };
 function muatModel() {
   if (bingkai) return;
   $('#mula-3d').textContent = 'Memuatkan model...'; $('#mula-3d').disabled = true;
   bingkai = document.createElement('iframe');
-  bingkai.title = 'Model 3D surau baharu'; bingkai.src = 'model.html#benam';
+  bingkai.title = 'Model 3D surau baharu'; bingkai.src = 'model.html?v=f3#benam';
   pentas.prepend(bingkai);
 }
 addEventListener('message', e => {
