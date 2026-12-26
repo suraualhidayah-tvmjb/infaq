@@ -1,0 +1,40 @@
+{
+  "id": "/infaq/",
+  "name": "Infaq Surau Al-Hidayah",
+  "short_name": "Infaq Surau",
+  "description": "Kutipan terkini, plan 3D dan infaq lot lantai Surau Al-Hidayah, TVETMARA Johor Bahru.",
+  "lang": "ms",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0B3A22",
+  "theme_color": "#0B3A22",
+  "icons": [
+    {
+      "src": "gambar/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "gambar/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "gambar/app-bulat.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Minta resit",
+      "url": "./resit.html"
+    },
+    {
+      "name": "Log masuk AJK",
+      "url": "./bendahari.html"
+    }
+  ]
+}

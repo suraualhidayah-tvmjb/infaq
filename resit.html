@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minta resit infaq, Surau Al-Hidayah</title>
+<meta name="description" content="Muat naik slip transaksi untuk mendapatkan resit infaq Surau Al-Hidayah, TVETMARA Johor Bahru.">
+<meta name="theme-color" content="#0B3A22">
+<link rel="icon" href="gambar/logo.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="resit.css">
+</head>
+<body>
+<header><div class="isi"><a class="jenama" href="./"><img src="gambar/logo.webp" alt="" width="48" height="48"><span>Surau Al-Hidayah<br>TVETMARA Johor Bahru</span></a><a class="kembali" href="./">Kembali</a></div>
+<div class="isi"><h1>Minta resit</h1><p>Muat naik slip transaksi. Bendahari akan memadankannya dengan rekod bank dan menghantar resit melalui emel.</p></div></header>
+<main>
+<form id="borang-resit" novalidate>
+<p class="pratonton" id="pratonton-resit" hidden>Ini pratonton. Maklumat dan slip tidak akan dihantar atau disimpan.</p>
+<p class="perlu">Medan bertanda <i aria-hidden="true">*</i> wajib diisi.</p>
+<div class="medan"><label for="r-nama">Nama penuh<i aria-hidden="true">*</i></label><div><input id="r-nama" name="nama" type="text" autocomplete="name" maxlength="100" placeholder="Akan tertulis pada resit" required aria-describedby="ralat-nama"><p class="ralat" id="ralat-nama"></p></div></div>
+<div class="medan"><label for="r-emel">Emel<i aria-hidden="true">*</i></label><div><input id="r-emel" name="emel" type="email" autocomplete="email" maxlength="120" placeholder="Masukkan emel anda..." required aria-describedby="ralat-emel"><p class="ralat" id="ralat-emel"></p></div></div>
+<div class="medan"><label for="r-telefon">Nombor telefon<i aria-hidden="true">*</i></label><div><select id="r-kod" name="kod" aria-label="Kod negara" autocomplete="tel-country-code"><option value="60">Malaysia (+60)</option><option value="65">Singapura (+65)</option><option value="62">Indonesia (+62)</option><option value="673">Brunei (+673)</option><option value="66">Thailand (+66)</option><option value="63">Filipina (+63)</option><option value="84">Vietnam (+84)</option><option value="966">Arab Saudi (+966)</option><option value="971">Emiriah Arab Bersatu (+971)</option><option value="974">Qatar (+974)</option><option value="965">Kuwait (+965)</option><option value="968">Oman (+968)</option><option value="973">Bahrain (+973)</option><option value="90">Turki (+90)</option><option value="20">Mesir (+20)</option><option value="962">Jordan (+962)</option><option value="91">India (+91)</option><option value="92">Pakistan (+92)</option><option value="880">Bangladesh (+880)</option><option value="86">China (+86)</option><option value="852">Hong Kong (+852)</option><option value="81">Jepun (+81)</option><option value="82">Korea Selatan (+82)</option><option value="61">Australia (+61)</option><option value="64">New Zealand (+64)</option><option value="44">United Kingdom (+44)</option><option value="353">Ireland (+353)</option><option value="1">Amerika Syarikat / Kanada (+1)</option><option value="49">Jerman (+49)</option><option value="33">Perancis (+33)</option><option value="31">Belanda (+31)</option></select><input id="r-telefon" name="telefon" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="Masukkan nombor telefon bimbit anda..." required aria-describedby="ralat-telefon"><p class="ralat" id="ralat-telefon"></p></div></div>
+<div class="medan"><label for="r-slip">Slip transaksi<i aria-hidden="true">*</i></label><div><div class="slip" id="kotak-slip"><input id="r-slip" name="slip" type="file" accept="image/jpeg,image/png,application/pdf" required aria-describedby="nama-slip ralat-slip"><img id="imej-slip" alt="" hidden><span id="nama-slip">Pilih gambar atau PDF slip, maksimum 8 MB</span></div><p class="ralat" id="ralat-slip"></p></div></div>
+<div class="medan"><label for="r-jumlah">Jumlah infaq (RM)<i aria-hidden="true">*</i></label><div><input id="r-jumlah" name="jumlah" type="text" inputmode="decimal" maxlength="12" placeholder="Seperti dalam slip, contoh 50" required aria-describedby="ralat-jumlah"><p class="ralat" id="ralat-jumlah"></p></div></div>
+<div class="medan"><label for="r-tarikh">Tarikh pindahan<i aria-hidden="true">*</i></label><div><input id="r-tarikh" name="tarikh" type="date" required aria-describedby="ralat-tarikh"><p class="ralat" id="ralat-tarikh"></p></div></div>
+<div class="medan"><label for="r-masa">Masa pada slip<i aria-hidden="true">*</i></label><div><input id="r-masa" name="masa" type="time" required aria-describedby="ralat-masa"><p class="ralat" id="ralat-masa"></p></div></div>
+<div class="medan"><label for="r-akaun">Nama pemilik akaun bank</label><div><input id="r-akaun" name="akaun" type="text" maxlength="100" placeholder="Isi jika lain daripada nama di atas"></div></div>
+<div class="medan"><label for="r-nota">Nota</label><div><textarea id="r-nota" name="nota" rows="2" maxlength="300" placeholder="Pilihan"></textarea></div></div>
+<input class="perangkap" name="laman" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p class="privasi">Maklumat ini dipadankan dengan rekod bank surau untuk menyediakan resit sahaja, dan hanya dilihat oleh AJK surau yang bertugas. Resit ini bukan untuk potongan cukai.</p>
+<p class="ralat besar" id="ralat-hantar" role="alert"></p>
+<button class="butang" id="hantar-resit" type="submit">Hantar permohonan</button>
+</form>
+<div class="berjaya" id="resit-berjaya" tabindex="-1" hidden><h3>Terima kasih, <span id="nama-pemohon"></span></h3><p id="butiran-berjaya"></p><a class="butang" href="./">Kembali ke laman infaq</a></div>
+</main>
+<script src="tetapan.js"></script>
+<script src="resit.js"></script>
+</body>
+</html>
