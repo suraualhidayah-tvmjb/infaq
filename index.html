@@ -13,7 +13,12 @@
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="gambar/app-iphone.png">
 <meta name="theme-color" content="#0b3322">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;family=Marcellus&amp;family=Poppins:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap">
+<link rel="preload" as="image" href="gambar/hero-telefon.webp" media="(max-width: 799px)" fetchpriority="high">
+<link rel="preload" as="image" href="gambar/hero.webp" media="(min-width: 799.02px)" fetchpriority="high">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;display=swap&amp;text=%20%D8%A7%D8%A8%D8%A9%D8%AB%D8%AC%D8%AF%D8%B3%D9%81%D9%84%D9%85%D9%86%D9%87%D9%89%D9%8A%D9%8B%D9%8E%D9%8F%D9%90%D9%91%D9%92">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&amp;family=Poppins:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="gaya.css">
 <link rel="stylesheet" href="muka.css">
 </head>
@@ -25,7 +30,7 @@
 </div></header>
 
 <header class="m-depan" id="kutipan">
-  <div class="m-gambar"><img src="gambar/hero.webp" alt="Surau Al-Hidayah TVETMARA Johor Bahru dengan bumbung hijau, dilihat dari halaman surau" width="1500" height="1200" fetchpriority="high"></div>
+  <div class="m-gambar"><picture><source media="(max-width: 799px)" srcset="gambar/hero-telefon.webp"><img src="gambar/hero.webp" alt="Surau Al-Hidayah TVETMARA Johor Bahru dengan bumbung hijau, dilihat dari halaman surau" width="1500" height="1200" fetchpriority="high"></picture></div>
   <div class="m-bungkus m-isi"><div>
     <h1>Hadiahkan ruang untuk satu lagi sujud</h1>
     <p class="m-harga"><b>1 Lot = RM50</b><span>lantai solat baharu</span></p>
@@ -53,13 +58,13 @@
 <div class="akaun"><span>Bank Islam</span><b>01041010029289</b><button data-salin aria-label="Salin nombor akaun">Salin</button></div>
 </div>
 <div class="pintu">
-<a href="#plan"><img src="gambar/pintu-3d.jpg" alt="" style="object-position:58% 50%"><span>Plan 3D surau baharu</span></a>
-<a href="#kenapa"><img src="gambar/jemaah.jpg" alt="" style="object-position:38% 50%"><span>Kenapa perlu diluaskan</span></a>
-<a href="#kerja"><img src="gambar/kerja-lantai.jpg" alt=""><span>Kerja di tapak</span></a>
+<a href="#plan"><img loading="lazy" src="gambar/pintu-3d.webp" alt="" style="object-position:58% 50%"><span>Plan 3D surau baharu</span></a>
+<a href="#kenapa"><img loading="lazy" src="gambar/pintu-jemaah.webp" alt="" style="object-position:38% 50%"><span>Kenapa perlu diluaskan</span></a>
+<a href="#kerja"><img loading="lazy" src="gambar/pintu-kerja-lantai.webp" alt=""><span>Kerja di tapak</span></a>
 </div>
 
 <section class="kenapa" id="kenapa"><div class="isi">
-<img src="gambar/saf-luar.jpg" alt="Jemaah solat di luar surau, kasut penuh di hadapan" loading="lazy">
+<img src="gambar/saf-luar.webp" alt="Jemaah solat di luar surau, kasut penuh di hadapan" loading="lazy">
 <div class="kotak">
 <div class="sebab">
 <div class="kini"><h2>Setiap Jumaat, saf melimpah hingga ke luar surau</h2><p>Jemaah solat di kaki lima, di luar surau dan di susur gajah. Mereka datang untuk Allah. Kita sediakan tempatnya.</p></div>
@@ -74,7 +79,7 @@
 <section id="plan"><div class="isi">
 <h2>Pusing dan jelajah surau baharu</h2>
 <div class="pentas" id="pentas">
-<img id="poster" src="gambar/pentas.jpg" alt="Model surau dengan jemaah di lantai baharu berwarna emas" loading="lazy">
+<img id="poster" src="gambar/pentas.webp" alt="Model surau dengan jemaah di lantai baharu berwarna emas" loading="lazy">
 <button class="butang emas mula" id="mula-3d">Buka model 3D</button>
 </div>
 <div class="kad-fasa"><button data-fasa="1" aria-pressed="true"><img src="gambar/fasa-1.jpg" alt="" loading="lazy"><span><b>Lantai</b>Sedang dibina</span></button><button data-fasa="2" aria-pressed="false"><img src="gambar/fasa-2.jpg" alt="" loading="lazy"><span><b>Bumbung</b>Fasa 2</span></button><button data-fasa="3" aria-pressed="false"><img src="gambar/fasa-3.jpg" alt="" loading="lazy"><span><b>Dinding rendah</b>Fasa 3</span></button><button data-fasa="4" aria-pressed="false"><img src="gambar/fasa-4.jpg" alt="" loading="lazy"><span><b>Jubin saf</b>Fasa 4</span></button><button data-fasa="5" aria-pressed="false"><img src="gambar/fasa-5.jpg" alt="" loading="lazy"><span><b>Karpet</b>Fasa 5</span></button><button data-fasa="6" aria-pressed="false"><img src="gambar/fasa-6.jpg" alt="" loading="lazy"><span><b>Penghawa dingin</b>Fasa 6</span></button></div>
@@ -108,7 +113,7 @@
 <div class="lain" hidden><label for="bil-lot">Bilangan lot</label><input id="bil-lot" type="number" inputmode="numeric" min="1" max="636" value="3"></div>
 <p class="ringgit" id="ringgit" aria-live="polite">RM50</p><p id="kira">1 lot, setiap lot RM50</p>
 <img class="gambar-lot" src="gambar/lot.jpg" alt="Lantai baharu berwarna emas di sebelah lantai sedia ada" loading="lazy"></div>
-<div class="qr"><img src="gambar/qr-duitnow.png" alt="Kod QR DuitNow Surau Al-Hidayah, Tabung Infaq Pembangunan"></div>
+<div class="qr"><img loading="lazy" src="gambar/qr.webp" alt="Kod QR DuitNow Surau Al-Hidayah, Tabung Infaq Pembangunan"></div>
 <div><ol class="langkah"><li><b>Imbas QR</b>Guna aplikasi bank atau e‑dompet.</li><li><b>Semak nama penerima</b>Surau Al-Hidayah, Tabung Infaq Pembangunan.</li><li><b>Masukkan jumlah dan sahkan</b>Catatan pindahan: Lot Fasa 1.</li></ol>
 <p class="nombor">01041010029289</p><p>Bank Islam, Tetuan Surau Al-Hidayah IKM Johor Bahru</p>
 <button class="butang" data-salin>Salin nombor akaun</button><button class="butang garis" data-resit>Resit</button><a class="butang garis" data-simpan href="gambar/qr-duitnow.png" download="QR-Surau-Al-Hidayah.png">Simpan kod QR</a></div>
@@ -139,7 +144,7 @@
 <div class="carta"><h3>Kutipan hari demi hari</h3><p class="baca" id="baca"></p><svg id="carta" viewBox="0 0 610 316" role="img" aria-label="Carta jumlah kutipan terkumpul mengikut hari"></svg></div>
 </div>
 </dialog>
-<dialog id="kod-qr" aria-labelledby="tajuk-qr"><div class="kepala"><h2 id="tajuk-qr">Kod QR infaq</h2><button data-tutup>Tutup</button></div><div class="badan-qr"><img src="gambar/qr-duitnow.png" alt="Kod QR DuitNow Surau Al-Hidayah, Tabung Infaq Pembangunan"><a class="butang" data-simpan href="gambar/qr-duitnow.png" download="QR-Surau-Al-Hidayah.png">Simpan kod QR</a><button class="butang garis" data-salin>Salin nombor akaun</button></div></dialog>
+<dialog id="kod-qr" aria-labelledby="tajuk-qr"><div class="kepala"><h2 id="tajuk-qr">Kod QR infaq</h2><button data-tutup>Tutup</button></div><div class="badan-qr"><img loading="lazy" src="gambar/qr.webp" alt="Kod QR DuitNow Surau Al-Hidayah, Tabung Infaq Pembangunan"><a class="butang" data-simpan href="gambar/qr-duitnow.png" download="QR-Surau-Al-Hidayah.png">Simpan kod QR</a><button class="butang garis" data-salin>Salin nombor akaun</button></div></dialog>
 <dialog id="resit" aria-labelledby="tajuk-resit"><div class="kepala"><h2 id="tajuk-resit">Minta resit</h2><button data-tutup>Tutup</button></div>
 <form id="borang-resit" novalidate>
 <p class="pratonton" id="pratonton-resit" hidden>Ini pratonton. Maklumat dan slip tidak akan dihantar atau disimpan.</p>

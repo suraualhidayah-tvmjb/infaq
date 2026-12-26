@@ -81,3 +81,4 @@
 .m-depan { min-height: calc(100svh - 76px); }
 .m-depan h1 { text-shadow: 0 1px 14px #0B3A22cc, 0 0 3px #0B3A2299; }
 @media (max-width: 799px) { .m-depan { min-height: calc(100svh - 66px); } }
+.m-gambar picture { display: contents; }
