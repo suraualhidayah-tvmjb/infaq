@@ -350,7 +350,7 @@ if (/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone && window.t
 /* bar bawah telefon hanya selepas muka depan, supaya butang di muka depan tidak terlindung */
 new IntersectionObserver(e => $('#bar-bawah').classList.toggle('sorok', e.at(-1).isIntersecting), { threshold: .05 }).observe($('#kutipan'));
 
-/* kotak makluman: 20 infaq terkini daripada senarai penyumbang, satu demi satu. Berhenti jika ditutup pelawat */
+/* kotak makluman: infaq RM1 dan RM5 yang terkini dahulu, kemudian 18 infaq terkini RM50 ke atas. Berhenti jika ditutup pelawat */
 function bilaInfaq(d) {
   const kini = Date.now(), hari = 864e5, waktu = Date.parse(d.tarikh + 'T' + (d.masa || '00:00') + ':00+08:00');
   const beza = Math.floor((kini + 288e5) / hari) - Date.parse(d.tarikh) / hari; // hari kalendar waktu Malaysia
@@ -369,7 +369,8 @@ async function maklumInfaq() {
     try { sessionStorage.setItem('makluman', 'tutup'); } catch {}
   };
   await tunggu(5000);
-  const senarai = (langsung || await ambilJson('derma.json')).slice(0, 20);
+  const semua = langsung || await ambilJson('derma.json');
+  const senarai = [...[1, 5].map(n => semua.find(d => d.rm === n)).filter(Boolean), ...semua.filter(d => d.rm >= 50).slice(0, 18)];
   for (const d of senarai) {
     while (document.hidden || $('dialog[open]')) await tunggu(1000);
     if (tutup) return;
