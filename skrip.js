@@ -349,3 +349,36 @@ if (/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone && window.t
 
 /* bar bawah telefon hanya selepas muka depan, supaya butang di muka depan tidak terlindung */
 new IntersectionObserver(e => $('#bar-bawah').classList.toggle('sorok', e.at(-1).isIntersecting), { threshold: .05 }).observe($('#kutipan'));
+
+/* kotak makluman: 20 infaq terkini daripada senarai penyumbang, satu demi satu. Berhenti jika ditutup pelawat */
+function bilaInfaq(d) {
+  const kini = Date.now(), hari = 864e5, waktu = Date.parse(d.tarikh + 'T' + (d.masa || '00:00') + ':00+08:00');
+  const beza = Math.floor((kini + 288e5) / hari) - Date.parse(d.tarikh) / hari; // hari kalendar waktu Malaysia
+  if (beza > 1) return beza + ' hari lepas';
+  if (beza === 1) return 'semalam';
+  const minit = d.masa ? Math.floor((kini - waktu) / 6e4) : -1;
+  return minit < 1 ? 'hari ini' : minit < 60 ? minit + ' minit lepas' : Math.floor(minit / 60) + ' jam lepas';
+}
+async function maklumInfaq() {
+  const m = $('#makluman'), tunggu = ms => new Promise(r => setTimeout(r, ms));
+  let tutup = false;
+  try { tutup = sessionStorage.getItem('makluman') === 'tutup'; } catch {}
+  if (tutup) return;
+  $('button', m).onclick = () => {
+    tutup = true; m.classList.remove('papar');
+    try { sessionStorage.setItem('makluman', 'tutup'); } catch {}
+  };
+  await tunggu(5000);
+  const senarai = (langsung || await ambilJson('derma.json')).slice(0, 20);
+  for (const d of senarai) {
+    while (document.hidden || $('dialog[open]')) await tunggu(1000);
+    if (tutup) return;
+    $('b', m).textContent = d.nama + ' telah infaq ' + rm(d.rm);
+    $('span', m).textContent = 'Pembangunan surau, ' + bilaInfaq(d);
+    m.classList.add('papar');
+    await tunggu(6000);
+    m.classList.remove('papar');
+    await tunggu(9000);
+  }
+}
+maklumInfaq().catch(() => {});
