@@ -1,3 +1,11 @@
+/* fon dihos sendiri supaya laman tidak menunggu pelayan Google Fonts */
+@font-face { font-family: 'Amiri'; font-weight: 700; font-display: swap; src: url(fon/amiri.woff2) format('woff2'); unicode-range: U+20, U+627-629, U+62b-62c, U+62f, U+633, U+641, U+644-647, U+649-64b, U+64e-652; }
+@font-face { font-family: 'Marcellus'; font-weight: 400; font-display: swap; src: url(fon/marcellus.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Plus Jakarta Sans'; font-weight: 400 700; font-display: swap; src: url(fon/jakarta.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Poppins'; font-weight: 400; font-display: swap; src: url(fon/poppins-400.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Poppins'; font-weight: 500; font-display: swap; src: url(fon/poppins-500.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Poppins'; font-weight: 600; font-display: swap; src: url(fon/poppins-600.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Poppins'; font-weight: 700; font-display: swap; src: url(fon/poppins-700.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 /* Muka depan (paparan asal). Kelas m- supaya tidak bercampur dengan gaya.css */
 .m-depan { --malam: #0B3A22; --hijau: #17643A; --emas-muda: #F0D68A; --lebar: 70rem; --bintang: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72' fill='none' stroke='%23fff' stroke-width='1'%3E%3Cpath d='M20 20h32v32H20z'/%3E%3Cpath d='M36 13.4 58.6 36 36 58.6 13.4 36z'/%3E%3Cpath d='M0 0l20 20M72 0 52 20M0 72l20-20M72 72 52 52M36 0v13.4M36 58.6V72M0 36h13.4M58.6 36H72'/%3E%3C/svg%3E"); font: 400 1.0625rem/1.65 Poppins, system-ui, sans-serif; }
 .m-depan h1 { font-family: inherit; }
@@ -10,10 +18,9 @@
 .m-terang { color: #fff; }
 .m-depan { position: relative; isolation: isolate; min-height: 100svh; padding: 0; display: flex; flex-direction: column; color: #fff; background: var(--malam); overflow: hidden; }
 .m-depan > .m-gambar { position: absolute; inset: 0 0 auto; height: 56svh; z-index: -2; overflow: hidden; }
-.m-depan > .m-gambar img { width: 100%; height: 100%; object-fit: cover; object-position: 42% 40%; animation: dekat 18s ease-out both; }
+.m-depan > .m-gambar img { width: 100%; height: 100%; object-fit: cover; object-position: 42% 40%; }
 .m-depan > .m-gambar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0B3A2299 0, #0B3A2200 24%, #0B3A2200 34%, #0B3A22b8 66%, var(--malam) 98%); }
 .m-depan::after { content: ""; position: absolute; inset: 45% 0 0; z-index: -1; background: var(--bintang); opacity: .06; }
-@keyframes dekat { from { transform: scale(1.09); } }
 .m-isi { margin-top: auto; padding-block: 1rem 1.6rem; }
 .m-depan h1 { font-weight: 700; font-size: clamp(2.1rem, 1.3rem + 4vw, 4.4rem); line-height: 1.06; letter-spacing: -.03em; text-wrap: balance; }
 .m-isi > div > p { max-width: 33rem; margin-top: .7rem; font-size: 1rem; line-height: 1.55; color: #E3EFE7; }

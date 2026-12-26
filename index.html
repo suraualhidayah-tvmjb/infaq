@@ -15,10 +15,8 @@
 <meta name="theme-color" content="#0b3322">
 <link rel="preload" as="image" href="gambar/hero-telefon.webp" media="(max-width: 799px)" fetchpriority="high">
 <link rel="preload" as="image" href="gambar/hero.webp" media="(min-width: 799.02px)" fetchpriority="high">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;display=swap&amp;text=%20%D8%A7%D8%A8%D8%A9%D8%AB%D8%AC%D8%AF%D8%B3%D9%81%D9%84%D9%85%D9%86%D9%87%D9%89%D9%8A%D9%8B%D9%8E%D9%8F%D9%90%D9%91%D9%92">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&amp;family=Poppins:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap">
+<link rel="preload" as="font" type="font/woff2" href="fon/poppins-700.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fon/jakarta.woff2" crossorigin>
 <link rel="stylesheet" href="gaya.css">
 <link rel="stylesheet" href="muka.css">
 </head>
@@ -82,14 +80,14 @@
 <img id="poster" src="gambar/pentas.webp" alt="Model surau dengan jemaah di lantai baharu berwarna emas" loading="lazy">
 <button class="butang emas mula" id="mula-3d">Buka model 3D</button>
 </div>
-<div class="kad-fasa"><button data-fasa="1" aria-pressed="true"><img src="gambar/fasa-1.jpg" alt="" loading="lazy"><span><b>Lantai</b>Sedang dibina</span></button><button data-fasa="2" aria-pressed="false"><img src="gambar/fasa-2.jpg" alt="" loading="lazy"><span><b>Bumbung</b>Fasa 2</span></button><button data-fasa="3" aria-pressed="false"><img src="gambar/fasa-3.jpg" alt="" loading="lazy"><span><b>Dinding rendah</b>Fasa 3</span></button><button data-fasa="4" aria-pressed="false"><img src="gambar/fasa-4.jpg" alt="" loading="lazy"><span><b>Jubin saf</b>Fasa 4</span></button><button data-fasa="5" aria-pressed="false"><img src="gambar/fasa-5.jpg" alt="" loading="lazy"><span><b>Karpet</b>Fasa 5</span></button><button data-fasa="6" aria-pressed="false"><img src="gambar/fasa-6.jpg" alt="" loading="lazy"><span><b>Penghawa dingin</b>Fasa 6</span></button></div>
+<div class="kad-fasa"><button data-fasa="1" aria-pressed="true"><img src="gambar/fasa-1.webp" alt="" loading="lazy"><span><b>Lantai</b>Sedang dibina</span></button><button data-fasa="2" aria-pressed="false"><img src="gambar/fasa-2.webp" alt="" loading="lazy"><span><b>Bumbung</b>Fasa 2</span></button><button data-fasa="3" aria-pressed="false"><img src="gambar/fasa-3.webp" alt="" loading="lazy"><span><b>Dinding rendah</b>Fasa 3</span></button><button data-fasa="4" aria-pressed="false"><img src="gambar/fasa-4.webp" alt="" loading="lazy"><span><b>Jubin saf</b>Fasa 4</span></button><button data-fasa="5" aria-pressed="false"><img src="gambar/fasa-5.webp" alt="" loading="lazy"><span><b>Karpet</b>Fasa 5</span></button><button data-fasa="6" aria-pressed="false"><img src="gambar/fasa-6.webp" alt="" loading="lazy"><span><b>Penghawa dingin</b>Fasa 6</span></button></div>
 </div></section>
 
 <section class="video" id="video"><div class="isi">
 <h2>Dengar sendiri penjelasannya</h2>
 <div class="dua-video">
-<article><a class="main" data-video="1G3feCRu3CE" href="https://www.youtube.com/watch?v=1G3feCRu3CE" target="_blank" rel="noopener" aria-label="Tonton: Laporan kewangan dan rancangan menaik taraf surau"><img src="gambar/video-1.jpg" alt="" loading="lazy"></a><h3>Laporan kewangan dan rancangan menaik taraf surau</h3></article>
-<article><a class="main" data-video="_Hd2pzeky9s" href="https://www.youtube.com/watch?v=_Hd2pzeky9s" target="_blank" rel="noopener" aria-label="Tonton: Kenapa surau perlu diluaskan?"><img src="gambar/video-2.jpg" alt="" loading="lazy"></a><h3>Kenapa surau perlu diluaskan?</h3></article>
+<article><a class="main" data-video="1G3feCRu3CE" href="https://www.youtube.com/watch?v=1G3feCRu3CE" target="_blank" rel="noopener" aria-label="Tonton: Laporan kewangan dan rancangan menaik taraf surau"><img src="gambar/video-1.webp" alt="" loading="lazy"></a><h3>Laporan kewangan dan rancangan menaik taraf surau</h3></article>
+<article><a class="main" data-video="_Hd2pzeky9s" href="https://www.youtube.com/watch?v=_Hd2pzeky9s" target="_blank" rel="noopener" aria-label="Tonton: Kenapa surau perlu diluaskan?"><img src="gambar/video-2.webp" alt="" loading="lazy"></a><h3>Kenapa surau perlu diluaskan?</h3></article>
 </div>
 </div></section>
 
@@ -112,7 +110,7 @@
 <div class="lot" role="group" aria-label="Bilangan lot"><button data-lot="1" aria-pressed="true">1</button><button data-lot="2" aria-pressed="false">2</button><button data-lot="5" aria-pressed="false">5</button><button data-lot="10" aria-pressed="false">10</button><button aria-pressed="false">Lain</button></div>
 <div class="lain" hidden><label for="bil-lot">Bilangan lot</label><input id="bil-lot" type="number" inputmode="numeric" min="1" max="636" value="3"></div>
 <p class="ringgit" id="ringgit" aria-live="polite">RM50</p><p id="kira">1 lot, setiap lot RM50</p>
-<img class="gambar-lot" src="gambar/lot.jpg" alt="Lantai baharu berwarna emas di sebelah lantai sedia ada" loading="lazy"></div>
+<img class="gambar-lot" src="gambar/lot.webp" alt="Lantai baharu berwarna emas di sebelah lantai sedia ada" loading="lazy"></div>
 <div class="qr"><img loading="lazy" src="gambar/qr.webp" alt="Kod QR DuitNow Surau Al-Hidayah, Tabung Infaq Pembangunan"></div>
 <div><ol class="langkah"><li><b>Imbas QR</b>Guna aplikasi bank atau e‑dompet.</li><li><b>Semak nama penerima</b>Surau Al-Hidayah, Tabung Infaq Pembangunan.</li><li><b>Masukkan jumlah dan sahkan</b>Catatan pindahan: Lot Fasa 1.</li></ol>
 <p class="nombor">01041010029289</p><p>Bank Islam, Tetuan Surau Al-Hidayah IKM Johor Bahru</p>

@@ -244,6 +244,12 @@ $('#muat-lagi').onclick = () => { papar += 20; lukisSenarai(); };
 const BULAN_PENUH = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
 const buat = (nama, kelas, teks) => { const e = document.createElement(nama); if (kelas) e.className = kelas; if (teks) e.textContent = teks; return e; };
 function imej(src, alt) { const g = new Image(); g.loading = 'lazy'; g.alt = alt; g.src = src; return g; }
+// kad guna salinan kecil dalam gambar/kecil; jika tiada (gambar baru ditambah), guna gambar asal
+function gambarKecil(src) {
+  const g = imej(src.replace('gambar/', 'gambar/kecil/').replace(/\.\w+$/, '.webp'), '');
+  g.onerror = () => { g.onerror = null; g.src = src; };
+  return g;
+}
 function lihatLangkah(l, penuh) {
   $('#tajuk-gambar').textContent = l.tajuk;
   $('#butiran-gambar').textContent = penuh + '. ' + l.butiran;
@@ -257,7 +263,7 @@ function lukisLangkah(l, terkini) {
   bila.dateTime = l.tarikh;
   if (terkini) bila.append(buat('em', '', 'Terkini'));
   const kad = buat(ada ? 'button' : 'div', 'kad'), muka = buat('span', ada ? 'muka ada' : 'muka', ada ? '' : hari + BULAN[b - 1]), isi = buat('span', 'isi-kad');
-  if (ada) muka.append(imej(l.gambar[0], '')); else muka.setAttribute('aria-hidden', 'true');
+  if (ada) muka.append(gambarKecil(l.gambar[0])); else muka.setAttribute('aria-hidden', 'true');
   isi.append(buat('b', '', l.tajuk), buat('span', '', l.butiran));
   if (ada) { isi.append(buat('i', '', 'Lihat ' + ada + ' gambar')); kad.onclick = () => lihatLangkah(l, penuh); }
   kad.append(muka, isi);
