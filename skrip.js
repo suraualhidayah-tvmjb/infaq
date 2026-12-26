@@ -1,5 +1,5 @@
 'use strict';
-// Angka utama dibaca dari data.json, senarai penyumbang dari derma.json.
+// Angka dan senarai penyumbang dibaca daripada Excel kutipan; data.json dan derma.json ialah simpanan jika Excel tidak dapat dibaca.
 const $ = (s, a = document) => a.querySelector(s), $$ = (s, a = document) => [...a.querySelectorAll(s)];
 const AKAUN = '01041010029289';
 const LOT = 50;
@@ -24,16 +24,26 @@ function pesan(teks) {
   masaPesan = setTimeout(() => { if (p.hidePopover) p.hidePopover(); else p.hidden = true; }, 3500);
 }
 
-/* angka kutipan */
-fetch('data.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
-  const t = Number(d.terkumpul), k = Number(d.kos);
-  if (!(t >= 0 && k > 0)) return;
+/* angka kutipan: data.json dahulu, kemudian angka terkini daripada Excel kutipan (KUTIPAN_API dalam tetapan.js) */
+let langsung = null, terkumpul = 0;
+function paparKutipan(t, k, tarikh) {
+  if (!(t >= terkumpul && k > 0)) return false;
+  terkumpul = t;
   $('#terkumpul').textContent = rm(t);
   $('#kos').textContent = rm(k);
   $('#peratus').textContent = Math.floor(t / k * 100) + '%';
   $('#baki').textContent = rm(Math.max(0, k - t));
-  $('#tarikh').textContent = d.kemas_kini;
+  $('#tarikh').textContent = tarikh;
   $('#bar').style.width = Math.min(100, t / k * 100) + '%';
+  return true;
+}
+const ambilJson = (u, o) => fetch(u, o).then(r => r.ok ? r.json() : Promise.reject());
+ambilJson('data.json', { cache: 'no-store' }).then(d => paparKutipan(Number(d.terkumpul), Number(d.kos), d.kemas_kini)).catch(() => {}).then(() => {
+  if (!LAMAN_SEBENAR || !KUTIPAN_API) return;
+  return ambilJson(KUTIPAN_API + '?data=json').then(d => {
+    // jumlah yang lebih rendah bermakna Excel sedang ditukar atau tidak lengkap, jadi data.json kekal
+    if (paparKutipan(Number(d.jumlah), Number(d.kos), d.kemasKiniTeks)) langsung = d.senarai.map(x => ({ tarikh: x.tarikh, masa: x.masa, nama: x.nama, rm: x.jumlah }));
+  });
 }).catch(() => {});
 
 /* menu telefon */
@@ -66,6 +76,8 @@ const simulasi = !LAMAN_SEBENAR;
 if (!simulasi && !RESIT_API) $$('[data-resit], [data-ada-resit]').forEach(e => { e.hidden = true; });
 $('#pratonton-resit').hidden = !simulasi;
 // Bingkai pratonton tidak boleh berpindah halaman, jadi contoh halaman Bendahari dibuka dalam tetingkap
+// dibuka dalam bingkai (pautan Apps Script lama): log masuk di tab sendiri, dengan alamat laman kelihatan
+if (window.top !== window) $('.masuk-ajk').target = '_blank';
 if (simulasi) $('.masuk-ajk').onclick = e => {
   e.preventDefault();
   const d = $('#halaman-ajk'), f = document.createElement('iframe');
@@ -198,9 +210,7 @@ async function bukaPenyumbang() {
   buka($('#penyumbang'));
   if (derma) return;
   try {
-    const r = await fetch('derma.json', { cache: 'no-store' });
-    if (!r.ok) throw 0;
-    derma = await r.json();
+    derma = langsung || await ambilJson('derma.json', { cache: 'no-store' });
     [...new Set(derma.map(d => d.tarikh))].forEach(t => $('#pilih-tarikh').add(new Option(tarikhPendek(t), t)));
     lukisSenarai(); lukisCarta();
   } catch { derma = null; $('#bil').textContent = 'Senarai tidak dapat dimuatkan. Sila cuba lagi.'; }
