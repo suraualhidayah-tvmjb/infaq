@@ -126,6 +126,24 @@ h1{font:400 27px/1.15 Marcellus,Georgia,serif;letter-spacing:0}
 .penuh #pentas canvas{touch-action:none!important}
 @media(min-width:821px){#app{grid-template-columns:330px minmax(0,1fr)}#panel{gap:12px;padding:20px 22px 12px}.muat{padding:9px 16px}#fasa button{min-height:40px}#huraian{min-height:104px}}
 @media(max-width:820px){h1{font-size:clamp(16px,4.9vw,22px)}#huraian h2{font-size:18px}.suis{top:auto;bottom:8px;transform:none;gap:4px}}
+#nama-fasa{padding:0;text-align:inherit;font:inherit;color:inherit}#nama-fasa:disabled{cursor:default}
+@media(max-width:820px){
+  #panel{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:4px 8px;align-items:center;padding:6px 12px max(10px,env(safe-area-inset-bottom))}
+  #panel>.tajuk{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #panel>#fasa{grid-column:1/-1;order:0}
+  #panel>#huraian,.langkah{display:contents}
+  #sebelum{order:1}#huraian h2{order:2;margin:0}#seterus{order:3}
+  .langkah button{width:46px;padding:0;font-size:0;position:relative}
+  .langkah button::before{content:"";position:absolute;left:50%;top:50%;margin:-6px 0 0 -6px;width:12px;height:12px;border:solid;border-width:0 0 2.5px 2.5px;transform:translateX(2px) rotate(45deg)}
+  #seterus::before{transform:translateX(-2px) rotate(225deg)}
+  #nama-fasa{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:12px;background:var(--embun);border-radius:10px;padding:0 10px;font-size:17px;line-height:1.2}
+  #nama-fasa::after{content:"";flex:none;width:8px;height:8px;border:solid var(--hijau);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+  #nama-fasa[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+  #panel>.muat,#panel>details,#huraian p{display:none}
+  #panel.buka #huraian p{display:block;order:4;grid-column:1/-1;margin:6px 2px 2px}
+  #panel.buka>.muat{display:grid;order:5;grid-column:1/-1;justify-self:stretch}
+  #panel.buka>details{display:block;order:6;grid-column:1/-1}
+}
 </style></head>
 <body>
 <div id="app">
@@ -162,7 +180,7 @@ h1{font:400 27px/1.15 Marcellus,Georgia,serif;letter-spacing:0}
     <header class="tajuk"><h1>Jemput meneroka</h1><p class="lead">Surau Al-Hidayah hari ini, dan ruang baharu yang akan dibina di sebelahnya.</p></header>
     <div class="muat"><div><b>±680</b><span>jemaah kini</span></div><i aria-hidden="true"></i><div><b>±900</b><span>selepas siap</span></div></div>
     <ol id="fasa" aria-label="Pilih fasa"></ol>
-    <div id="huraian" aria-live="polite"><h2></h2><p></p></div>
+    <div id="huraian" aria-live="polite"><h2><button id="nama-fasa" aria-expanded="false" aria-controls="ayat-fasa"></button></h2><p id="ayat-fasa"></p></div>
     <div class="langkah"><button id="sebelum">Sebelum</button><button id="seterus">Fasa seterusnya</button></div>
     <details><summary>Tentang model ini</summary>
       <p>Bentuk bangunan sama dengan model dalam video 3D surau, diringkaskan supaya ringan. Ini bukan gambar sebenar. Ukuran lantai ikut pelan gabungan surau v2 (49'-5" × 35'-9" bagi lantai baharu). Sebut harga kerja konkrit menyebut 48 × 36 kaki.</p>
@@ -569,7 +587,7 @@ function kemas() {
 function pilihFasa(f, senyap) {
   S.fasa = Math.max(0, Math.min(6, f)); S.atap = null; if (sedia) sorotTamat = performance.now() + 2400;
   $$('#fasa li').forEach((li, i) => { li.className = i < S.fasa ? 'siap' : ''; const b = li.firstChild; i === S.fasa ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
-  $('#huraian h2').textContent = (S.fasa ? 'Fasa ' + S.fasa + ': ' : '') + FASA[S.fasa][0]; $('#huraian p').textContent = FASA[S.fasa][1];
+  $('#nama-fasa').textContent = (S.fasa ? 'Fasa ' + S.fasa + ': ' : '') + FASA[S.fasa][0]; $('#huraian p').textContent = FASA[S.fasa][1];
   $('#sebelum').disabled = S.fasa === 0; $('#seterus').textContent = S.fasa === 6 ? 'Lihat dari awal' : 'Fasa seterusnya';
   if (S.mod === 'dalam' && !senyap) { if (S.fasa >= 5) pergi('dewan'); else if (S.fasa >= 1) pergi('baharu'); else pergi('lama'); }
   kemas();
@@ -760,6 +778,12 @@ window._x={scene,kamera,S,kerja,jemaah,orb,jln,kemas,renderer,mentol,bintang,lan
 
 </script>
 <script>
+// telefon: tekan nama fasa untuk buka atau tutup penerangan; komputer: sentiasa terbuka
+(function () {
+  const b = document.getElementById('nama-fasa'), kecil = matchMedia('(max-width:820px)');
+  const ikut = () => { b.disabled = !kecil.matches; }; ikut(); kecil.addEventListener('change', ikut);
+  b.onclick = () => { b.setAttribute('aria-expanded', document.getElementById('panel').classList.toggle('buka')); };
+})();
 // Laman utama dan model berhubung melalui postMessage
 (function () {
   if (!window.modelSurau || !window._x || !_x.renderer) { parent.postMessage({ surau: 'gagal' }, '*'); return; }

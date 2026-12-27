@@ -50,14 +50,28 @@ button { cursor: pointer; border: 0; background: none; touch-action: manipulatio
 .akaun { display: flex; align-items: center; gap: 16px; flex: none; }
 .akaun b { font-size: 24px; font-weight: 600; color: var(--emas); }
 .akaun button { background: var(--emas); color: var(--gelap); border-radius: 10px; min-height: 44px; padding: 0 18px; font-weight: 600; }
-.pintu { display: grid; grid-template: repeat(2, 270px) / 1.6fr 1fr; gap: 16px; background: var(--langit); padding: 72px max(56px, 50% - 600px); }
-.pintu a { position: relative; overflow: hidden; border-radius: var(--lengkung); box-shadow: var(--bayang); color: #fff; text-decoration: none; }
-.pintu a:first-child { grid-row: span 2; }
-.pintu img { height: 100%; transition: transform .7s ease; }
-.pintu span { position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 90px 24px 22px; background: linear-gradient(transparent, rgba(5, 32, 24, .88) 72%); font: 400 25px/1.2 Marcellus, serif; }
-.pintu a:first-child span { font-size: 36px; padding: 130px 32px 28px; }
-.pintu span::after { content: ""; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--emas) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b3322' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M6 13l6 6 6-6'/%3E%3C/svg%3E") center / 22px no-repeat; }
-@media (hover: hover) { .pintu a:hover img { transform: scale(1.05); } }
+.terkini-tapak { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 16px; background: var(--langit); padding: 44px max(56px, 50% - 600px); }
+.tayang { position: relative; height: 380px; padding: 0; overflow: hidden; border-radius: var(--lengkung); box-shadow: var(--bayang); background: var(--gelap); }
+.tayang[hidden] { display: none; }
+.filem { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.filem::-webkit-scrollbar { display: none; }
+.bingkai-tayang { position: relative; flex: 0 0 100%; height: 100%; padding: 0; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; color: #fff; text-align: left; }
+.bingkai-tayang img { width: 100%; height: 100%; object-fit: cover; }
+.kapsyen { position: absolute; inset: auto 0 0; padding: 70px 24px 30px; background: linear-gradient(transparent, rgba(5, 32, 24, .9) 70%); }
+.kapsyen small { display: block; font-size: 14px; }
+.kapsyen em { font-style: normal; font-weight: 600; background: var(--emas); color: var(--gelap); border-radius: 6px; padding: 2px 8px; margin-right: 8px; }
+.kapsyen b { display: block; margin-top: 4px; font: 400 24px/1.2 Marcellus, serif; }
+.titik-tayang { position: absolute; left: 24px; right: 24px; bottom: 14px; display: flex; gap: 5px; pointer-events: none; }
+.titik-tayang i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .38); }
+.titik-tayang .kini { background: var(--emas); }
+.t-henti { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(5, 32, 24, .6); color: #fff; }
+.t-henti svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.t-main, .tayang.jeda .t-jeda { display: none; }
+.tayang.jeda .t-main { display: inline; }
+.pintas { display: grid; gap: 16px; }
+.pintas a { display: flex; align-items: center; gap: 16px; padding: 0 24px; border-radius: var(--lengkung); background: var(--gelap); color: #fff; text-decoration: none; font: 400 21px/1.2 Marcellus, serif; }
+.pintas svg { flex: none; width: 34px; height: 34px; fill: none; stroke: var(--emas); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .pintas a:hover { background: #17643a; } }
 
 /* kenapa */
 .kenapa { background: var(--gading); }
@@ -265,21 +279,28 @@ textarea { font: inherit; color: inherit; display: block; padding: 12px 14px; bo
   .akaun span { white-space: nowrap; }
   .akaun b { font-size: 20px; margin-right: auto; }
   .akaun button { padding: 0 14px; }
-  .pintu { grid-template: 250px 190px / 1fr 1fr; gap: 10px; padding: 32px 16px; }
-  .pintu a:first-child { grid-area: 1 / 1 / 2 / 3; }
-  .pintu span { font-size: 19px; padding: 60px 14px 14px; }
-  .pintu a:first-child span { font-size: 26px; padding: 80px 18px 16px; }
-  .pintu a:not(:first-child) span::after { display: none; }
+  .terkini-tapak { display: block; padding: 20px 16px; }
+  .tayang { height: 230px; padding: 0; margin-bottom: 10px; }
+  .kapsyen { padding: 50px 16px 24px; }
+  .kapsyen small { font-size: 13px; }
+  .kapsyen b { font-size: 18px; }
+  .titik-tayang { left: 16px; right: 16px; bottom: 11px; }
+  .pintas { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pintas a { flex-direction: column; justify-content: flex-start; gap: 6px; padding: 11px 6px 10px; text-align: center; font: 600 12.5px/1.25 "Plus Jakarta Sans", sans-serif; text-wrap: balance; }
+  .pintas svg { width: 26px; height: 26px; }
   .kenapa .isi { display: block; }
   .kenapa img { height: 270px; }
   .kenapa .kotak { position: relative; margin: -56px 10px 0; padding: 34px 28px; }
   .sebab h2 { font-size: 30px; }
-  .pentas { height: 690px; margin: 0 -8px; outline-offset: 4px; }
+  .pentas { height: clamp(480px, 100svh - 110px, 660px); margin: 0 -8px; outline-offset: 4px; }
   .pentas > img { object-position: 60% 50%; }
   .pentas.penuh { margin: 0; }
-  .kad-fasa { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 22px -20px 0; padding: 0 20px 10px; scroll-padding: 20px; }
-  .kad-fasa button { flex: 0 0 150px; scroll-snap-align: start; }
-  .kad-fasa img { height: 130px; }
+  .kad-fasa { grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px -8px 0; }
+  .kad-fasa button { min-height: 46px; justify-content: center; text-align: center; border-radius: 10px; background: rgba(255, 255, 255, .1); color: #fff; }
+  .kad-fasa [aria-pressed=true] { background: var(--emas); color: var(--gelap); }
+  .kad-fasa img { display: none; }
+  .kad-fasa span { padding: 4px; font-size: 0; }
+  .kad-fasa b { font: 600 13px/1.2 "Plus Jakarta Sans", sans-serif; }
   .dua-video { grid-template-columns: 1fr; gap: 20px; }
   .dua-video h3 { font-size: 17px; }
   .garis-masa { display: block; border-left: 2px solid var(--hijau); margin-left: 10px; }

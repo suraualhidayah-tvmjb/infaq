@@ -17,8 +17,8 @@
 <link rel="preload" as="image" href="gambar/hero.webp" media="(min-width: 799.02px)" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="fon/poppins-700.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fon/jakarta.woff2" crossorigin>
-<link rel="stylesheet" href="gaya.css?v=f4">
-<link rel="stylesheet" href="muka.css?v=f4">
+<link rel="stylesheet" href="gaya.css?v=f8">
+<link rel="stylesheet" href="muka.css?v=f8">
 </head>
 <body>
 <header class="atas"><div class="baris">
@@ -39,7 +39,7 @@
       <div id="dua-fasa">
         <div class="m-dua" aria-hidden="true"><div class="m-bar" data-lebar="1" style="flex:31779"><i id="bar" style="width:90.9%"></i></div><div class="m-bar kosong" data-lebar="2" style="flex:38130"></div></div>
         <dl class="m-dua m-dua-teks">
-          <div data-lebar="1" style="flex:31779"><dt>Fasa 1: Lantai</dt><dd id="peratus">90%</dd><dd class="kecil">kurang <span id="baki">RM2,906.73</span></dd></div>
+          <div data-lebar="1" style="flex:31779"><dt>Fasa 1: Lantai <b id="peratus">90%</b></dt><dd class="emas-besar" data-kos1>RM31,779</dd><dd class="kecil">kurang <span id="baki">RM2,906.73</span></dd></div>
           <div data-lebar="2" style="flex:38130"><dt>Fasa 2: Bumbung</dt><dd class="emas-besar" data-kos2>RM38,130</dd><dd class="kecil">Anggaran kasar</dd></div>
         </dl>
       </div>
@@ -72,10 +72,17 @@
 <p>Satu lot infaq RM50. Jumlah lain juga diterima.</p>
 <div class="akaun"><span>Bank Islam</span><b>01041010029289</b><button data-salin aria-label="Salin nombor akaun">Salin</button></div>
 </div>
-<div class="pintu">
-<a href="#plan"><img loading="lazy" src="gambar/pintu-3d.webp" alt="" style="object-position:58% 50%"><span>Plan 3D surau baharu</span></a>
-<a href="#kenapa"><img loading="lazy" src="gambar/pintu-jemaah.webp" alt="" style="object-position:38% 50%"><span>Kenapa perlu diluaskan</span></a>
-<a href="#kerja"><img loading="lazy" src="gambar/pintu-kerja-lantai.webp" alt=""><span>Kerja di tapak</span></a>
+<div class="terkini-tapak">
+<section class="tayang" id="tayang" aria-label="Gambar terkini projek" hidden>
+<div class="filem" tabindex="0" aria-label="Gambar kerja, leret untuk lihat seterusnya"></div>
+<button class="t-henti" aria-label="Hentikan tayangan"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="t-jeda" d="M9 6v12M15 6v12"/><path class="t-main" d="M8 5l11 7-11 7z"/></svg></button>
+<div class="titik-tayang" aria-hidden="true"></div>
+</section>
+<nav class="pintas" aria-label="Pintasan">
+<a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Plan 3D surau baharu</span></a>
+<a href="#kenapa"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-4 2.5-6.5 6-6.5s6 2.5 6 6.5M15.5 5.2a3.2 3.2 0 0 1 0 5.6M17.5 14c2.2.8 3.5 3 3.5 6"/></svg><span>Kenapa perlu diluaskan</span></a>
+<a href="#kerja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 18v-3a7 7 0 0 1 14 0v3M10 8.300V5h4v3.300M10 5v7M14 5v7"/></svg><span>Kerja di tapak</span></a>
+</nav>
 </div>
 
 <section class="kenapa" id="kenapa"><div class="isi">
@@ -185,6 +192,6 @@
 <dialog id="halaman-ajk" aria-label="Contoh halaman Bendahari"><div class="kepala"><h2>Contoh halaman Bendahari</h2><button data-tutup>Tutup</button></div></dialog>
 <div id="pesan" role="status" popover="manual"></div>
 <script src="tetapan.js?v=f3"></script>
-<script src="skrip.js?v=f7"></script>
+<script src="skrip.js?v=f8"></script>
 </body>
 </html>

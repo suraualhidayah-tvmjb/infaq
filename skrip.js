@@ -31,6 +31,7 @@ function paparKutipan(t, k, tarikh) {
   terkumpul = t;
   $('#terkumpul').textContent = rm(t);
   $('#tarikh').textContent = tarikh;
+  $$('[data-kos1]').forEach(e => { e.textContent = rm(k); });
   $$('[data-kos2]').forEach(e => { e.textContent = rm(FASA_2.kos); });
   $$('[data-lebar]').forEach(e => { e.style.flex = e.dataset.lebar === '1' ? k : FASA_2.kos; });
   const cukup = t >= k, lot = n => n.toLocaleString('en-MY');
@@ -300,8 +301,37 @@ function lukisLangkah(l, terkini) {
   li.append(bila, kad);
   return li;
 }
+// tayangan gambar terkini: tiga langkah teratas yang ada gambar, jadi ikut sendiri apabila garis-masa.json ditambah
+function tayangGambar(L) {
+  const kotak = $('#tayang'), filem = $('.filem', kotak), titik = $('.titik-tayang', kotak), henti = $('.t-henti', kotak);
+  const S = L.filter(l => l.gambar.length).slice(0, 3).flatMap((l, i) => l.gambar.slice(0, 3).map(g => [l, g, i === 0]));
+  if (!S.length) return;
+  filem.replaceChildren(...S.map(([l, g, baru]) => {
+    const [t, b, h] = l.tarikh.split('-'), penuh = (h ? +h + ' ' : '') + BULAN_PENUH[b - 1] + ' ' + t;
+    const e = buat('button', 'bingkai-tayang'), k = buat('span', 'kapsyen'), bila = buat('small', '', penuh);
+    if (baru) bila.prepend(buat('em', '', 'Terkini'));
+    const kecil = gambarKecil(g); // skrin besar guna gambar asal
+    if (innerWidth > 800) kecil.src = g;
+    k.append(bila, buat('b', '', l.tajuk)); e.append(kecil, k); e.onclick = () => lihatLangkah(l, penuh);
+    return e;
+  }));
+  titik.replaceChildren(...S.map(() => buat('i')));
+  kotak.hidden = false;
+  let n = 0, nampak = false, dijeda = matchMedia('(prefers-reduced-motion: reduce)').matches, tunggu = 0;
+  const tanda = () => { n = Math.round(filem.scrollLeft / filem.clientWidth) || 0; [...titik.children].forEach((e, i) => e.classList.toggle('kini', i === n)); };
+  const butang = () => { kotak.classList.toggle('jeda', dijeda); henti.setAttribute('aria-label', dijeda ? 'Mainkan tayangan' : 'Hentikan tayangan'); };
+  filem.addEventListener('scroll', tanda, { passive: true });
+  ['pointerdown', 'wheel', 'keydown'].forEach(j => filem.addEventListener(j, () => { tunggu = Date.now() + 8000; }, { passive: true })); // beri masa selepas disentuh
+  henti.onclick = () => { dijeda = !dijeda; butang(); };
+  new IntersectionObserver(e => { nampak = e[e.length - 1].isIntersecting; }, { threshold: .4 }).observe(kotak);
+  setInterval(() => {
+    if (dijeda || !nampak || document.hidden || Date.now() < tunggu || kotak.matches(':hover') && matchMedia('(hover: hover)').matches) return;
+    const m = (n + 1) % S.length; filem.scrollTo({ left: m * filem.clientWidth, behavior: m ? 'smooth' : 'auto' });
+  }, 4000);
+  tanda(); butang();
+}
 fetch('garis-masa.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject())
-  .then(L => $('#garis-masa').replaceChildren(...L.map((l, i) => lukisLangkah(l, i === 0))))
+  .then(L => { $('#garis-masa').replaceChildren(...L.map((l, i) => lukisLangkah(l, i === 0))); tayangGambar(L); })
   .catch(() => $('#garis-masa').replaceWith(buat('p', '', 'Garis masa tidak dapat dimuatkan. Sila muat semula laman.')));
 
 /* sebab bertukar */
@@ -320,7 +350,7 @@ function muatModel() {
   if (bingkai) return;
   $('#mula-3d').textContent = 'Memuatkan model...'; $('#mula-3d').disabled = true;
   bingkai = document.createElement('iframe');
-  bingkai.title = 'Model 3D surau baharu'; bingkai.src = 'model.html?v=f7#benam';
+  bingkai.title = 'Model 3D surau baharu'; bingkai.src = 'model.html?v=f8#benam';
   pentas.prepend(bingkai);
 }
 addEventListener('message', e => {
