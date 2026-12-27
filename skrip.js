@@ -320,7 +320,7 @@ function muatModel() {
   if (bingkai) return;
   $('#mula-3d').textContent = 'Memuatkan model...'; $('#mula-3d').disabled = true;
   bingkai = document.createElement('iframe');
-  bingkai.title = 'Model 3D surau baharu'; bingkai.src = 'model.html?v=f6#benam';
+  bingkai.title = 'Model 3D surau baharu'; bingkai.src = 'model.html?v=f7#benam';
   pentas.prepend(bingkai);
 }
 addEventListener('message', e => {
