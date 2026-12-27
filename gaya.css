@@ -332,6 +332,14 @@ textarea { font: inherit; color: inherit; display: block; padding: 12px 14px; bo
 .makluman b { display: block; font-size: 17px; font-weight: 600; }
 .makluman span { font-size: 15px; color: var(--teks2); }
 .makluman button { flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--teks2); font-size: 24px; line-height: 1; cursor: pointer; }
-@media (max-width: 799px) { .makluman { top: 76px; bottom: auto; left: 14px; right: 14px; width: auto; padding-block: 6px; transform: translateY(-12px); } }
-@media (max-width: 345px) { .makluman svg { display: none; } .makluman b { font-size: 16px; } .makluman span { font-size: 14px; } }
+@media (max-width: 799px) {
+  .makluman { top: 74px; bottom: auto; left: auto; right: 10px; width: max-content; max-width: min(300px, 100vw - 20px); gap: 8px; padding: 5px 2px 5px 10px; border-radius: 11px; border-left-width: 4px; transform: translateY(-12px); }
+  .makluman svg { width: 20px; height: 20px; }
+  .makluman p { line-height: 1.3; }
+  .makluman b, .makluman span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .makluman b { font-size: 14px; }
+  .makluman span { display: block; font-size: 12.5px; }
+  .makluman button { width: 36px; height: 36px; margin-block: -2px; font-size: 20px; }
+}
+@media (max-width: 345px) { .makluman svg { display: none; } }
 @media (prefers-reduced-motion: reduce) { .makluman { transition: none; transform: none; } }

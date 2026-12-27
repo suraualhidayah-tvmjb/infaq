@@ -17,8 +17,8 @@
 <link rel="preload" as="image" href="gambar/hero.webp" media="(min-width: 799.02px)" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="fon/poppins-700.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fon/jakarta.woff2" crossorigin>
-<link rel="stylesheet" href="gaya.css">
-<link rel="stylesheet" href="muka.css?v=f3">
+<link rel="stylesheet" href="gaya.css?v=f4">
+<link rel="stylesheet" href="muka.css?v=f4">
 </head>
 <body>
 <header class="atas"><div class="baris">
@@ -62,6 +62,12 @@
   </div></div>
 </header>
 <main>
+<section class="v-utama" id="video-surau" aria-label="Video surau baharu"><div class="v-bingkai">
+<video id="v-surau" muted loop playsinline preload="none" poster="gambar/video-surau.webp" width="1280" height="720" data-src="video/surau-baharu.mp4"></video>
+<button type="button" class="v-suara" id="v-suara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></svg><span>Tekan untuk suara</span></button>
+<button type="button" class="v-henti" id="v-henti" aria-label="Hentikan video"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="v-jeda" d="M8 5v14M16 5v14"/><path class="v-main" d="M8 5l11 7-11 7z"/></svg></button>
+<i class="v-masa" aria-hidden="true"></i>
+</div></section>
 <div class="jalur">
 <p>Satu lot infaq RM50. Jumlah lain juga diterima.</p>
 <div class="akaun"><span>Bank Islam</span><b>01041010029289</b><button data-salin aria-label="Salin nombor akaun">Salin</button></div>
@@ -179,6 +185,6 @@
 <dialog id="halaman-ajk" aria-label="Contoh halaman Bendahari"><div class="kepala"><h2>Contoh halaman Bendahari</h2><button data-tutup>Tutup</button></div></dialog>
 <div id="pesan" role="status" popover="manual"></div>
 <script src="tetapan.js?v=f3"></script>
-<script src="skrip.js?v=f3"></script>
+<script src="skrip.js?v=f6"></script>
 </body>
 </html>

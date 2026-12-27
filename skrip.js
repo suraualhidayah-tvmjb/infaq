@@ -320,7 +320,7 @@ function muatModel() {
   if (bingkai) return;
   $('#mula-3d').textContent = 'Memuatkan model...'; $('#mula-3d').disabled = true;
   bingkai = document.createElement('iframe');
-  bingkai.title = 'Model 3D surau baharu'; bingkai.src = 'model.html?v=f3#benam';
+  bingkai.title = 'Model 3D surau baharu'; bingkai.src = 'model.html?v=f6#benam';
   pentas.prepend(bingkai);
 }
 addEventListener('message', e => {
@@ -429,3 +429,33 @@ async function maklumInfaq() {
   }
 }
 maklumInfaq().catch(() => {});
+
+/* video surau baharu: dimuat selepas laman siap, main sendiri tanpa suara dalam skrin, berhenti di luar skrin */
+(() => {
+  const v = $('#v-surau'), kotak = v.parentElement, suara = $('#v-suara'), henti = $('#v-henti'), masa = $('.v-masa', kotak);
+  const jimat = navigator.connection?.saveData || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let nampak = false, dijeda = jimat;
+  const muat = () => { if (!v.src) { v.preload = 'auto'; v.src = v.dataset.src; } };
+  const main = () => { muat(); v.play().catch(() => { kotak.classList.add('jeda'); }); };
+  const siap = () => {
+    new IntersectionObserver(e => { if (e.at(-1).isIntersecting && !jimat) muat(); }, { rootMargin: '600px 0px' }).observe(v);
+    new IntersectionObserver(e => {
+      nampak = e.at(-1).isIntersecting;
+      if (!nampak) v.pause(); else if (!dijeda) main();
+    }, { threshold: .5 }).observe(v);
+  };
+  if (document.readyState === 'complete') siap(); else addEventListener('load', siap);
+  kotak.classList.toggle('jeda', dijeda);
+  v.onplay = () => kotak.classList.remove('jeda');
+  v.onpause = () => kotak.classList.add('jeda');
+  const tukar = () => { if (v.paused) { dijeda = false; main(); } else { dijeda = true; v.pause(); } henti.setAttribute('aria-label', v.paused ? 'Mainkan video' : 'Hentikan video'); };
+  const bunyi = hidup => {
+    v.muted = !hidup; suara.classList.toggle('bunyi', hidup); suara.setAttribute('aria-label', hidup ? 'Tutup suara' : 'Buka suara');
+    if (hidup) { v.currentTime = 0; dijeda = false; main(); }
+  };
+  suara.onclick = () => bunyi(v.muted);
+  henti.onclick = tukar;
+  v.onclick = () => v.muted && !v.paused ? bunyi(true) : tukar();
+  v.ontimeupdate = () => { masa.style.transform = `scaleX(${v.duration ? v.currentTime / v.duration : 0})`; };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) v.pause(); else if (nampak && !dijeda) main(); });
+})();
