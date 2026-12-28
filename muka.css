@@ -131,3 +131,10 @@
 .muat:not(.naik) .m-bar i { width: 0 !important; }
 @keyframes tunggu { to { background: #ffffff0f; } }
 @media (prefers-reduced-motion: reduce) { .muat * { animation: none !important; } }
+/* roda nombor pada jumlah terkumpul */
+#terkumpul { white-space: nowrap; }
+#terkumpul:has(.roda) { display: inline-flex; }
+.roda { display: block; height: 1.1em; overflow: hidden; transition: width .3s ease; -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); }
+.jalur-angka { display: block; will-change: transform; }
+.jalur-angka i { display: block; height: 1.1em; line-height: 1.1; font-style: normal; text-align: center; }
+.ukur { position: absolute; visibility: hidden; white-space: nowrap; }

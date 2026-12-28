@@ -27,51 +27,93 @@ function pesan(teks) {
 /* angka kutipan: jumlah terkini daripada Excel kutipan (KUTIPAN_API). Sementara menunggu, angka disorok supaya jumlah lama tidak
    disangka jumlah terkini. Jika Excel lambat atau gagal, angka simpanan dipaparkan dengan tajuk "Jumlah setakat <tarikh>". */
 let langsung = null, simpanan = 0;
-/* jumlah mengira naik dan bar fasa memanjang serentak, bermula sebaik angka sebenar diketahui */
-const TEMPOH_NAIK = 3500;
-let sasaran = null, nilaiPapar = 0, bingkaiNaik = 0;
+/* roda nombor: setiap angka berpusing seperti meter sebaik laman dibuka, kemudian berhenti satu demi satu dari kiri
+   pada jumlah sebenar daripada Excel. Bar fasa dan peratus memanjang serentak. */
+const TEMPOH_NAIK = 3500, LAJU = 13; // LAJU: angka sesaat semasa berpusing
+let sasaran = null, nilaiPapar = 0, bingkaiNaik = 0, mulaNaik = 0, roda = [], menuju = null;
 const kurangGerak = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let mulaNaik = 0;
-// sebaik laman dibuka nombor terus bergerak, tetapi berhenti di bawah 92% angka simpanan; hanya jawapan Excel membawanya ke jumlah akhir
-function naikAwal() {
-  const had = Number($('#terkumpul').textContent.replace(/[^\d.]/g, '')) * .92, penuh = Number($('[data-kos1]').textContent.replace(/[^\d.]/g, ''));
-  if (!menunggu() || kurangGerak || !(had > 0 && penuh > 0)) return;
+const menunggu = () => document.documentElement.classList.contains('muat');
+let lebarAngka = null;
+function ukurAngka() { // lebar setiap angka dalam em, supaya jarak akhir sama dengan tulisan biasa
+  const e = buatRoda('span', 'ukur'), p = $('#terkumpul').parentElement, saiz = parseFloat(getComputedStyle(p).fontSize);
+  p.append(e);
+  lebarAngka = [...'0123456789'].map(a => { e.textContent = a.repeat(10); return e.getBoundingClientRect().width / 10 / saiz; });
+  e.remove();
+}
+function buatRoda(nama, kelas, teks) { const e = document.createElement(nama); e.className = kelas; if (teks) e.textContent = teks; return e; }
+// susun roda bagi teks seperti "RM31,126"; roda sedia ada meneruskan pusingannya
+function susunRoda(teks) {
+  const lama = roda; roda = [];
+  if (!lebarAngka) ukurAngka();
+  const lebar = Math.max(...lebarAngka);
+  $('#terkumpul').replaceChildren(...['RM', ...teks.replace('RM', '')].map(a => {
+    if (!/\d/.test(a)) return buatRoda('span', 'tetap', a);
+    const e = buatRoda('span', 'roda'), jalur = buatRoda('span', 'jalur-angka');
+    jalur.append(...[...'01234567890'].map(n => buatRoda('i', '', n)));
+    e.append(jalur); e.style.width = lebar + 'em';
+    const i = roda.length;
+    roda.push({ e, jalur, angka: +a, p: lama[i] ? lama[i].p : (i * 3.7) % 10, laju: LAJU + i * 1.5 });
+    return e;
+  }));
+}
+const lukisRoda = r => { r.jalur.style.transform = 'translateY(' + -(r.p % 10) / 11 * 100 + '%)'; };
+const lukisBar = (n, s) => {
+  nilaiPapar = n;
+  s.bar.style.width = Math.min(100, n / s.penuh * 100) + '%';
+  if (s.peratus) $('#peratus').textContent = Math.floor(n / s.penuh * 100) + '%';
+};
+// sementara Excel disemak: roda terus berpusing, bar berhenti di bawah 92% angka simpanan
+function putarAwal(had, penuh, bar) {
+  if (kurangGerak || !(had > 0 && penuh > 0)) return;
+  cancelAnimationFrame(bingkaiNaik);
+  mulaNaik = 0; nilaiPapar = 0; menuju = null;
+  susunRoda('RM00,000');
+  document.documentElement.classList.add('naik');
+  let dulu = 0;
   const langkah = w => {
     mulaNaik = mulaNaik || w;
-    nilaiPapar = had * (1 - Math.exp((mulaNaik - w) / 1800));
-    $('#terkumpul').textContent = 'RM' + nilaiPapar.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    $('#bar').style.width = nilaiPapar / penuh * 100 + '%';
-    $('#peratus').textContent = Math.floor(nilaiPapar / penuh * 100) + '%';
-    document.documentElement.classList.add('naik');
+    const dt = dulu ? Math.min(.05, (w - dulu) / 1000) : 0; dulu = w;
+    roda.forEach(r => { r.p += r.laju * dt; lukisRoda(r); });
+    lukisBar(had * .92 * (1 - Math.exp((mulaNaik - w) / 1800)), { penuh, bar, peratus: bar.id === 'bar' });
     bingkaiNaik = requestAnimationFrame(langkah);
   };
   bingkaiNaik = requestAnimationFrame(langkah);
 }
-function hentiAwal() { cancelAnimationFrame(bingkaiNaik); nilaiPapar = 0; document.documentElement.classList.remove('naik'); }
 function naikkan() {
   const s = sasaran;
-  if (nilaiPapar > s.akhir) nilaiPapar = 0;
-  const dari = nilaiPapar, tempoh = Math.max(1500, TEMPOH_NAIK - (mulaNaik ? performance.now() - mulaNaik : 0)), sen = s.akhir % 1 ? 2 : 0;
-  const lukis = n => {
-    nilaiPapar = n;
-    $('#terkumpul').textContent = n === s.akhir ? rm(n) : 'RM' + n.toLocaleString('en-MY', { minimumFractionDigits: sen, maximumFractionDigits: sen });
-    s.bar.style.width = Math.min(100, n / s.penuh * 100) + '%';
-    if (s.peratus) $('#peratus').textContent = Math.floor(n / s.penuh * 100) + '%';
-  };
+  if (menuju === s.akhir) return; // sedang ke sana atau sudah sampai
+  menuju = s.akhir;
   cancelAnimationFrame(bingkaiNaik);
-  if (dari === s.akhir || kurangGerak) return lukis(s.akhir);
-  lukis(dari);
+  if (kurangGerak) { lukisBar(s.akhir, s); $('#terkumpul').textContent = rm(s.akhir); return; }
+  if (nilaiPapar > s.akhir) nilaiPapar = 0;
+  const dari = nilaiPapar, tempoh = Math.max(2000, TEMPOH_NAIK - (mulaNaik ? performance.now() - mulaNaik : 0));
+  susunRoda(rm(s.akhir)); roda.forEach(lukisRoda);
+  const akhir = roda.length - 1;
+  roda.forEach((r, i) => {
+    r.masa = tempoh * (akhir ? .5 + .5 * i / akhir : 1); r.dari = r.p;
+    // jarak dipilih supaya roda perlahan daripada laju semasa dan berhenti tepat pada angkanya
+    const j = r.p + r.laju * r.masa / 3000;
+    r.ke = r.angka + 10 * Math.max(Math.ceil((r.p - r.angka) / 10), Math.round((j - r.angka) / 10));
+  });
   let mula = 0;
   const langkah = w => {
     mula = mula || w;
-    const x = Math.min(1, (w - mula) / tempoh);
-    lukis(x < 1 ? dari + (s.akhir - dari) * (1 - (1 - x) ** 3) : s.akhir);
+    const lalu = w - mula, x = Math.min(1, lalu / tempoh);
+    roda.forEach(r => {
+      const y = Math.min(1, lalu / r.masa);
+      r.p = r.dari + (r.ke - r.dari) * (1 - (1 - y) ** 3); lukisRoda(r);
+      if (y > .8) r.e.style.width = lebarAngka[r.angka] + 'em';
+    });
+    lukisBar(x < 1 ? dari + (s.akhir - dari) * (1 - (1 - x) ** 3) : s.akhir, s);
     if (x < 1) bingkaiNaik = requestAnimationFrame(langkah);
+    else setTimeout(() => { if (menuju === s.akhir && sasaran.akhir === s.akhir) $('#terkumpul').textContent = rm(s.akhir); }, 350);
   };
   bingkaiNaik = requestAnimationFrame(langkah);
 }
-const menunggu = () => document.documentElement.classList.contains('muat');
-naikAwal();
+{
+  const n = e => Number(e.textContent.replace(/[^\d.]/g, ''));
+  if (menunggu()) putarAwal(n($('#terkumpul')), n($('[data-kos1]')), $('#bar'));
+}
 function paparKutipan(t, k, tarikh, lama) {
   if (!(t > 0 && k > 0)) return false;
   $('#tajuk-papan').textContent = lama ? 'Jumlah setakat ' + String(tarikh).split(',')[0] : 'Jumlah terkumpul';
@@ -82,7 +124,7 @@ function paparKutipan(t, k, tarikh, lama) {
   const cukup = t >= k, lot = n => n.toLocaleString('en-MY');
   $('#siap').hidden = $('#fasa-dua').hidden = !cukup;
   $('#dua-fasa').hidden = cukup;
-  if (cukup && sasaran?.bar !== $('#bar-2')) hentiAwal(); // Fasa 2 dikira semula dari RM0
+  if (cukup && sasaran?.bar !== $('#bar-2')) nilaiPapar = 0; // Fasa 2 dikira semula dari RM0
   if (cukup) { // lantai sudah cukup: jumlah selebihnya dikira untuk bumbung
     const t2 = t - k, siap = Math.floor(t2 / LOT);
     $('#tajuk').textContent = 'Hadiahkan teduhan untuk satu lagi sujud';
@@ -155,6 +197,20 @@ ambilJson('data.json', { cache: 'no-store' }).then(d => {
   setTimeout(() => { dedah(); siapKutipan(); }, 8000);
   return kutipanExcel(window.kutipanAwal).catch(() => kutipanExcel()).catch(() => {}).then(() => { dedah(); siapKutipan(); return kiraPelawat(); });
 }).catch(() => {});
+
+/* kembali ke laman selepas seminit atau lebih (tab lama di telefon): semak Excel dan putar semula */
+let ditinggal = 0;
+function putarSemula() {
+  if (!sasaran || menunggu()) return;
+  putarAwal(sasaran.akhir, sasaran.penuh, sasaran.bar);
+  if (!adaExcel) { setTimeout(naikkan, 800); return; }
+  const s = sasaran;
+  kutipanExcel().catch(() => { sasaran = s; naikkan(); });
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) ditinggal = Date.now();
+  else if (ditinggal && Date.now() - ditinggal > 60000) putarSemula();
+});
 
 /* menu telefon */
 const menu = $('#menu'), bukaMenu = $('#buka-menu');
