@@ -24,11 +24,12 @@ function pesan(teks) {
   masaPesan = setTimeout(() => { if (p.hidePopover) p.hidePopover(); else p.hidden = true; }, 3500);
 }
 
-/* angka kutipan: data.json dahulu, kemudian angka terkini daripada Excel kutipan (KUTIPAN_API dalam tetapan.js) */
-let langsung = null, terkumpul = 0;
-function paparKutipan(t, k, tarikh) {
-  if (!(t >= terkumpul && k > 0)) return false;
-  terkumpul = t;
+/* angka kutipan: jumlah terkini daripada Excel kutipan (KUTIPAN_API). Sementara menunggu, angka disorok supaya jumlah lama tidak
+   disangka jumlah terkini. Jika Excel lambat atau gagal, angka simpanan dipaparkan dengan tajuk "Jumlah setakat <tarikh>". */
+let langsung = null, simpanan = 0;
+function paparKutipan(t, k, tarikh, lama) {
+  if (!(t > 0 && k > 0)) return false;
+  $('#tajuk-papan').textContent = lama ? 'Jumlah setakat ' + String(tarikh).split(',')[0] : 'Jumlah terkumpul';
   $('#terkumpul').textContent = rm(t);
   $('#tarikh').textContent = tarikh;
   $$('[data-kos1]').forEach(e => { e.textContent = rm(k); });
@@ -41,7 +42,7 @@ function paparKutipan(t, k, tarikh) {
     const t2 = t - k, siap = Math.floor(t2 / LOT);
     $('#tajuk').textContent = 'Hadiahkan teduhan untuk satu lagi sujud';
     $('#guna-lot').textContent = 'untuk bumbung';
-    $('#tajuk-papan').textContent = 'Terkumpul untuk bumbung';
+    if (!lama) $('#tajuk-papan').textContent = 'Terkumpul untuk bumbung';
     $('#terkumpul').textContent = rm(t2);
     $('#bar-2').style.width = Math.min(100, t2 / FASA_2.kos * 100) + '%';
     $('#baki-2').textContent = rm(Math.max(0, FASA_2.kos - t2));
@@ -68,15 +69,20 @@ function paparHari(senarai) {
   $('#hari-rm').textContent = 'berjumlah ' + rm(Math.round(hari[t].reduce((a, n) => a + n * 100, 0)) / 100);
 }
 const ambilJson = (u, o) => fetch(u, o).then(r => r.ok ? r.json() : Promise.reject());
-function kutipanExcel() {
-  return ambilJson(KUTIPAN_API + '?data=json').then(d => {
-    // jumlah yang lebih rendah bermakna Excel sedang ditukar atau tidak lengkap, jadi data.json kekal
-    if (paparKutipan(Number(d.jumlah), Number(d.kos), d.kemasKiniTeks)) {
-      langsung = d.senarai.map(x => ({ tarikh: x.tarikh, masa: x.masa, nama: x.nama, rm: x.jumlah }));
-      paparHari(langsung);
-    }
+const INGAT = 'kutipan-terakhir';
+function kutipanExcel(jawapan) {
+  return (jawapan ? jawapan.then(r => r.ok ? r.json() : Promise.reject()) : ambilJson(KUTIPAN_API + '?data=json')).then(d => {
+    // jumlah yang lebih rendah daripada data.json bermakna Excel sedang ditukar atau tidak lengkap, jadi angka simpanan kekal
+    if (!(Number(d.jumlah) >= simpanan && paparKutipan(Number(d.jumlah), Number(d.kos), d.kemasKiniTeks))) throw Error('tidak lengkap');
+    langsung = d.senarai.map(x => ({ tarikh: x.tarikh, masa: x.masa, nama: x.nama, rm: x.jumlah }));
+    paparHari(langsung);
+    try { localStorage.setItem(INGAT, JSON.stringify({ t: d.jumlah, k: d.kos, tarikh: d.kemasKiniTeks, bil: $('#hari-bil').textContent, rm: $('#hari-rm').textContent })); } catch {}
+    dedah();
   });
 }
+const dedah = () => document.documentElement.classList.remove('muat');
+let siapKutipan;
+const kutipanSedia = new Promise(r => { siapKutipan = r; }); // senarai penyumbang menunggu ini supaya sama dengan jumlah
 /* kaunter pelawat: satu peranti dikira sekali sehari. Yang disimpan hanya tarikh, dalam pelayar pelawat sendiri */
 function kiraPelawat() {
   const hari = new Date().toDateString();
@@ -91,9 +97,19 @@ function kiraPelawat() {
     if (r.basi) return kutipanExcel(); // Excel baru ditukar
   });
 }
-ambilJson('data.json', { cache: 'no-store' }).then(d => paparKutipan(Number(d.terkumpul), Number(d.kos), d.kemas_kini)).catch(() => {}).then(() => {
-  if (!LAMAN_SEBENAR || !KUTIPAN_API) return;
-  return kutipanExcel().catch(() => {}).then(kiraPelawat);
+const adaExcel = LAMAN_SEBENAR && KUTIPAN_API;
+ambilJson('data.json', { cache: 'no-store' }).then(d => {
+  simpanan = Number(d.terkumpul);
+  let a = { t: simpanan, k: Number(d.kos), tarikh: d.kemas_kini }; // pelawat ulang: angka terakhir yang dilihat, jika lebih baharu
+  try { const b = JSON.parse(localStorage.getItem(INGAT)); if (adaExcel && b && b.t > a.t) a = b; } catch {}
+  if (!langsung) {
+    paparKutipan(a.t, a.k, a.tarikh, adaExcel);
+    if (a.bil) { $('#hari-bil').textContent = a.bil; $('#hari-rm').textContent = a.rm; }
+  }
+}).catch(() => {}).then(() => {
+  if (!adaExcel) return siapKutipan();
+  setTimeout(() => { dedah(); siapKutipan(); }, 8000);
+  return kutipanExcel(window.kutipanAwal).catch(() => kutipanExcel()).catch(() => {}).then(() => { dedah(); siapKutipan(); return kiraPelawat(); });
 }).catch(() => {});
 
 /* menu telefon */
@@ -262,6 +278,7 @@ async function bukaPenyumbang() {
   buka($('#penyumbang'));
   if (derma) return;
   try {
+    await kutipanSedia;
     derma = langsung || await ambilJson('derma.json', { cache: 'no-store' });
     [...new Set(derma.map(d => d.tarikh))].forEach(t => $('#pilih-tarikh').add(new Option(tarikhPendek(t), t)));
     lukisSenarai(); lukisCarta();
@@ -446,6 +463,7 @@ async function maklumInfaq() {
     try { sessionStorage.setItem('makluman', 'tutup'); } catch {}
   };
   await tunggu(5000);
+  await kutipanSedia;
   const senarai = pilihInfaq(langsung || await ambilJson('derma.json'));
   for (const d of senarai) {
     while (document.hidden || $('dialog[open]')) await tunggu(1000);
