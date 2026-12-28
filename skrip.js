@@ -30,8 +30,28 @@ let langsung = null, simpanan = 0;
 /* jumlah mengira naik dan bar fasa memanjang serentak, bermula sebaik angka sebenar diketahui */
 const TEMPOH_NAIK = 3500;
 let sasaran = null, nilaiPapar = 0, bingkaiNaik = 0;
+const kurangGerak = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let mulaNaik = 0;
+// sebaik laman dibuka nombor terus bergerak, tetapi berhenti di bawah 92% angka simpanan; hanya jawapan Excel membawanya ke jumlah akhir
+function naikAwal() {
+  const had = Number($('#terkumpul').textContent.replace(/[^\d.]/g, '')) * .92, penuh = Number($('[data-kos1]').textContent.replace(/[^\d.]/g, ''));
+  if (!menunggu() || kurangGerak || !(had > 0 && penuh > 0)) return;
+  const langkah = w => {
+    mulaNaik = mulaNaik || w;
+    nilaiPapar = had * (1 - Math.exp((mulaNaik - w) / 1800));
+    $('#terkumpul').textContent = 'RM' + nilaiPapar.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    $('#bar').style.width = nilaiPapar / penuh * 100 + '%';
+    $('#peratus').textContent = Math.floor(nilaiPapar / penuh * 100) + '%';
+    document.documentElement.classList.add('naik');
+    bingkaiNaik = requestAnimationFrame(langkah);
+  };
+  bingkaiNaik = requestAnimationFrame(langkah);
+}
+function hentiAwal() { cancelAnimationFrame(bingkaiNaik); nilaiPapar = 0; document.documentElement.classList.remove('naik'); }
 function naikkan() {
-  const s = sasaran, dari = nilaiPapar, sen = s.akhir % 1 ? 2 : 0;
+  const s = sasaran;
+  if (nilaiPapar > s.akhir) nilaiPapar = 0;
+  const dari = nilaiPapar, tempoh = Math.max(1500, TEMPOH_NAIK - (mulaNaik ? performance.now() - mulaNaik : 0)), sen = s.akhir % 1 ? 2 : 0;
   const lukis = n => {
     nilaiPapar = n;
     $('#terkumpul').textContent = n === s.akhir ? rm(n) : 'RM' + n.toLocaleString('en-MY', { minimumFractionDigits: sen, maximumFractionDigits: sen });
@@ -39,18 +59,19 @@ function naikkan() {
     if (s.peratus) $('#peratus').textContent = Math.floor(n / s.penuh * 100) + '%';
   };
   cancelAnimationFrame(bingkaiNaik);
-  if (dari === s.akhir || matchMedia('(prefers-reduced-motion: reduce)').matches) return lukis(s.akhir);
+  if (dari === s.akhir || kurangGerak) return lukis(s.akhir);
   lukis(dari);
   let mula = 0;
   const langkah = w => {
     mula = mula || w;
-    const x = Math.min(1, (w - mula) / TEMPOH_NAIK);
+    const x = Math.min(1, (w - mula) / tempoh);
     lukis(x < 1 ? dari + (s.akhir - dari) * (1 - (1 - x) ** 3) : s.akhir);
     if (x < 1) bingkaiNaik = requestAnimationFrame(langkah);
   };
   bingkaiNaik = requestAnimationFrame(langkah);
 }
 const menunggu = () => document.documentElement.classList.contains('muat');
+naikAwal();
 function paparKutipan(t, k, tarikh, lama) {
   if (!(t > 0 && k > 0)) return false;
   $('#tajuk-papan').textContent = lama ? 'Jumlah setakat ' + String(tarikh).split(',')[0] : 'Jumlah terkumpul';
@@ -61,6 +82,7 @@ function paparKutipan(t, k, tarikh, lama) {
   const cukup = t >= k, lot = n => n.toLocaleString('en-MY');
   $('#siap').hidden = $('#fasa-dua').hidden = !cukup;
   $('#dua-fasa').hidden = cukup;
+  if (cukup && sasaran?.bar !== $('#bar-2')) hentiAwal(); // Fasa 2 dikira semula dari RM0
   if (cukup) { // lantai sudah cukup: jumlah selebihnya dikira untuk bumbung
     const t2 = t - k, siap = Math.floor(t2 / LOT);
     $('#tajuk').textContent = 'Hadiahkan teduhan untuk satu lagi sujud';
