@@ -22,14 +22,14 @@
 <script src="tetapan.js?v=f9"></script>
 <script>
 // jumlah terkini diminta seawal mungkin; angka dalam laman disorok (kelas "muat") sehingga jawapan sampai
+document.documentElement.classList.add('muat');
 if (location.hostname.endsWith('github.io') && KUTIPAN_API) {
-  document.documentElement.classList.add('muat');
   window.kutipanAwal = fetch(KUTIPAN_API + '?data=json'); kutipanAwal.catch(function () {});
-  setTimeout(function () { document.documentElement.classList.remove('muat'); }, 12000); // jaga-jaga jika skrip.js gagal dimuat
 }
+setTimeout(function () { document.documentElement.classList.remove('muat'); }, 12000); // jaga-jaga jika skrip.js gagal dimuat
 </script>
 <link rel="stylesheet" href="gaya.css?v=f9">
-<link rel="stylesheet" href="muka.css?v=f9">
+<link rel="stylesheet" href="muka.css?v=f10">
 </head>
 <body>
 <header class="atas"><div class="baris">
@@ -202,6 +202,6 @@ if (location.hostname.endsWith('github.io') && KUTIPAN_API) {
 <dialog id="lihat" aria-labelledby="tajuk-gambar"><div class="kepala"><h2 id="tajuk-gambar"></h2><button data-tutup>Tutup</button></div><p id="butiran-gambar"></p><div id="gambar-besar"></div></dialog>
 <dialog id="halaman-ajk" aria-label="Contoh halaman Bendahari"><div class="kepala"><h2>Contoh halaman Bendahari</h2><button data-tutup>Tutup</button></div></dialog>
 <div id="pesan" role="status" popover="manual"></div>
-<script src="skrip.js?v=f9"></script>
+<script src="skrip.js?v=f10"></script>
 </body>
 </html>

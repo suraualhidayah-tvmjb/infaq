@@ -129,6 +129,5 @@
 .muat .m-tajuk-papan { font-size: 0; }
 .muat .m-tajuk-papan::after { content: "Menyemak jumlah terkini..."; font-size: 1rem; }
 .muat .m-bar i { width: 0 !important; }
-.m-bar i { transition: width .7s ease; }
 @keyframes tunggu { to { background: #ffffff0f; } }
-@media (prefers-reduced-motion: reduce) { .muat * { animation: none !important; } .m-bar i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .muat * { animation: none !important; } }

@@ -27,10 +27,33 @@ function pesan(teks) {
 /* angka kutipan: jumlah terkini daripada Excel kutipan (KUTIPAN_API). Sementara menunggu, angka disorok supaya jumlah lama tidak
    disangka jumlah terkini. Jika Excel lambat atau gagal, angka simpanan dipaparkan dengan tajuk "Jumlah setakat <tarikh>". */
 let langsung = null, simpanan = 0;
+/* jumlah mengira naik dan bar fasa memanjang serentak, bermula sebaik angka sebenar diketahui */
+const TEMPOH_NAIK = 3500;
+let sasaran = null, nilaiPapar = 0, bingkaiNaik = 0;
+function naikkan() {
+  const s = sasaran, dari = nilaiPapar, sen = s.akhir % 1 ? 2 : 0;
+  const lukis = n => {
+    nilaiPapar = n;
+    $('#terkumpul').textContent = n === s.akhir ? rm(n) : 'RM' + n.toLocaleString('en-MY', { minimumFractionDigits: sen, maximumFractionDigits: sen });
+    s.bar.style.width = Math.min(100, n / s.penuh * 100) + '%';
+    if (s.peratus) $('#peratus').textContent = Math.floor(n / s.penuh * 100) + '%';
+  };
+  cancelAnimationFrame(bingkaiNaik);
+  if (dari === s.akhir || matchMedia('(prefers-reduced-motion: reduce)').matches) return lukis(s.akhir);
+  lukis(dari);
+  let mula = 0;
+  const langkah = w => {
+    mula = mula || w;
+    const x = Math.min(1, (w - mula) / TEMPOH_NAIK);
+    lukis(x < 1 ? dari + (s.akhir - dari) * (1 - (1 - x) ** 3) : s.akhir);
+    if (x < 1) bingkaiNaik = requestAnimationFrame(langkah);
+  };
+  bingkaiNaik = requestAnimationFrame(langkah);
+}
+const menunggu = () => document.documentElement.classList.contains('muat');
 function paparKutipan(t, k, tarikh, lama) {
   if (!(t > 0 && k > 0)) return false;
   $('#tajuk-papan').textContent = lama ? 'Jumlah setakat ' + String(tarikh).split(',')[0] : 'Jumlah terkumpul';
-  $('#terkumpul').textContent = rm(t);
   $('#tarikh').textContent = tarikh;
   $$('[data-kos1]').forEach(e => { e.textContent = rm(k); });
   $$('[data-kos2]').forEach(e => { e.textContent = rm(FASA_2.kos); });
@@ -43,19 +66,18 @@ function paparKutipan(t, k, tarikh, lama) {
     $('#tajuk').textContent = 'Hadiahkan teduhan untuk satu lagi sujud';
     $('#guna-lot').textContent = 'untuk bumbung';
     if (!lama) $('#tajuk-papan').textContent = 'Terkumpul untuk bumbung';
-    $('#terkumpul').textContent = rm(t2);
-    $('#bar-2').style.width = Math.min(100, t2 / FASA_2.kos * 100) + '%';
+    sasaran = { akhir: Math.round(t2 * 100) / 100, penuh: FASA_2.kos, bar: $('#bar-2') };
     $('#baki-2').textContent = rm(Math.max(0, FASA_2.kos - t2));
     $('#lot-kiri').textContent = lot(siap); $('#teks-kiri').textContent = 'Telah diwaqafkan';
     $('#lot-kanan').textContent = lot(Math.max(0, Math.ceil(FASA_2.kos / LOT) - siap)); $('#teks-kanan').textContent = 'Masih diperlukan';
     $('#catatan').textContent = 'Lot Fasa 2';
   } else {
-    $('#peratus').textContent = Math.floor(t / k * 100) + '%';
+    sasaran = { akhir: t, penuh: k, bar: $('#bar'), peratus: true };
     $('#baki').textContent = rm(k - t);
-    $('#bar').style.width = t / k * 100 + '%';
     $('#lot-kiri').textContent = lot(Math.ceil(k / LOT) - Math.floor(t / LOT));
     $('#lot-kanan').textContent = lot(Math.ceil(FASA_2.kos / LOT));
   }
+  if (!menunggu()) naikkan();
   return true;
 }
 // hari terkini yang ada sekurang-kurangnya 10 infaq, daripada senarai sebenar
@@ -80,7 +102,7 @@ function kutipanExcel(jawapan) {
     dedah();
   });
 }
-const dedah = () => document.documentElement.classList.remove('muat');
+const dedah = () => { if (!menunggu()) return; document.documentElement.classList.remove('muat'); if (sasaran) naikkan(); };
 let siapKutipan;
 const kutipanSedia = new Promise(r => { siapKutipan = r; }); // senarai penyumbang menunggu ini supaya sama dengan jumlah
 /* kaunter pelawat: satu peranti dikira sekali sehari. Yang disimpan hanya tarikh, dalam pelayar pelawat sendiri */
@@ -107,7 +129,7 @@ ambilJson('data.json', { cache: 'no-store' }).then(d => {
     if (a.bil) { $('#hari-bil').textContent = a.bil; $('#hari-rm').textContent = a.rm; }
   }
 }).catch(() => {}).then(() => {
-  if (!adaExcel) return siapKutipan();
+  if (!adaExcel) { dedah(); return siapKutipan(); }
   setTimeout(() => { dedah(); siapKutipan(); }, 8000);
   return kutipanExcel(window.kutipanAwal).catch(() => kutipanExcel()).catch(() => {}).then(() => { dedah(); siapKutipan(); return kiraPelawat(); });
 }).catch(() => {});
