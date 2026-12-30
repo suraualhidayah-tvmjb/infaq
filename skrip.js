@@ -57,14 +57,43 @@ function susunRoda(teks) {
   }));
 }
 const lukisRoda = r => { r.jalur.style.transform = 'translateY(' + -(r.p % 10) / 11 * 100 + '%)'; };
-const lukisBar = (n, s) => {
-  nilaiPapar = n;
-  s.bar.style.width = Math.min(100, n / s.penuh * 100) + '%';
-  if (s.peratus) $('#peratus').textContent = Math.floor(n / s.penuh * 100) + '%';
+// kutipan mengisi Fasa 1 dahulu, kemudian fasa di atasnya; bar mengikut nombor yang sedang bergerak
+const isiFasa = (n, i) => {
+  const lebih = Math.max(0, n - FASA.slice(0, i).reduce((a, f) => a + f.kos, 0));
+  return FASA[i].kos ? Math.min(FASA[i].kos, lebih) : lebih;
 };
+const lukisBar = n => {
+  nilaiPapar = n;
+  $$('.m-fasa').forEach(e => {
+    const kos = FASA[e.dataset.i].kos, isi = isiFasa(n, +e.dataset.i), p = kos ? isi / kos * 100 : 0;
+    $('i', e).style.width = p > 0 ? 'max(.85rem, ' + p + '%)' : '0';
+    if (!e.classList.contains('cukup')) $('em', e).textContent = kos || !isi ? Math.floor(p) + '%' : '';
+  });
+};
+function susunFasa(t) {
+  const bulat = n => Math.round(n * 100) / 100, bil = n => n.toLocaleString('en-MY') + ' lot';
+  let buka = 2; // Fasa 1 dan Fasa 2 sentiasa kelihatan
+  while (buka < FASA.length && FASA[buka - 1].kos && isiFasa(t, buka - 1) >= FASA[buka - 1].kos * BUKA_FASA) buka++;
+  const senarai = FASA.slice(0, buka).map((f, i) => {
+    const isi = bulat(isiFasa(t, i)), cukup = f.kos > 0 && isi >= f.kos;
+    const kiri = '<b>' + rm(isi) + '</b> / ' + (f.kos ? rm(f.kos) + (f.anggaran ? '*' : '') : 'anggaran menyusul');
+    const kanan = !f.kos ? (isi ? '' : 'Baru dibuka')
+      : '<b>' + bil(Math.ceil(f.kos / LOT) - Math.floor(isi / LOT)) + '</b> ' + (isi ? 'lagi' : 'diperlukan');
+    return { nama: f.nama, cukup, html: '<div class="m-fasa' + (cukup ? ' cukup' : '') + '" data-i="' + i + '"><p><span>Fasa ' + (i + 1) + ': <b>' + f.nama + '</b>'
+      + (cukup ? ' <small>' + rm(f.kos) + (f.anggaran ? '*' : '') + '</small>' : '') + '</span><em>'
+      + (cukup ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>Cukup' : '') + '</em></p>'
+      + '<div class="m-bar" aria-hidden="true"><i style="width:0"></i></div>'
+      + (cukup ? '' : '<p class="m-baki"><span>' + kiri + '</span><span>' + kanan + '</span></p>') + '</div>' };
+  });
+  $('#fasa').innerHTML = senarai.map(x => x.html).reverse().join('');
+  const baki = senarai.filter(x => !x.cukup), aktif = Math.max(0, senarai.findIndex(x => !x.cukup));
+  $('#tajuk').textContent = FASA[aktif].tajuk;
+  $('#guna-lot').textContent = (baki.length > 1 ? '' : 'untuk ') + baki.map(x => x.nama.toLowerCase()).join(' dan ');
+  $('#catatan').textContent = 'Lot Fasa ' + (aktif + 1);
+}
 // sementara Excel disemak: roda terus berpusing, bar berhenti di bawah 92% angka simpanan
-function putarAwal(had, penuh, bar) {
-  if (kurangGerak || !(had > 0 && penuh > 0)) return;
+function putarAwal(had) {
+  if (kurangGerak || !(had > 0)) return;
   cancelAnimationFrame(bingkaiNaik);
   mulaNaik = 0; nilaiPapar = 0; menuju = null;
   susunRoda('RM00,000');
@@ -74,7 +103,7 @@ function putarAwal(had, penuh, bar) {
     mulaNaik = mulaNaik || w;
     const dt = dulu ? Math.min(.05, (w - dulu) / 1000) : 0; dulu = w;
     roda.forEach(r => { r.p += r.laju * dt; lukisRoda(r); });
-    lukisBar(had * .92 * (1 - Math.exp((mulaNaik - w) / 1800)), { penuh, bar, peratus: bar.id === 'bar' });
+    lukisBar(had * .92 * (1 - Math.exp((mulaNaik - w) / 1800)));
     bingkaiNaik = requestAnimationFrame(langkah);
   };
   bingkaiNaik = requestAnimationFrame(langkah);
@@ -84,7 +113,7 @@ function naikkan() {
   if (menuju === s.akhir) return; // sedang ke sana atau sudah sampai
   menuju = s.akhir;
   cancelAnimationFrame(bingkaiNaik);
-  if (kurangGerak) { lukisBar(s.akhir, s); $('#terkumpul').textContent = rm(s.akhir); return; }
+  if (kurangGerak) { lukisBar(s.akhir); $('#terkumpul').textContent = rm(s.akhir); return; }
   if (nilaiPapar > s.akhir) nilaiPapar = 0;
   const dari = nilaiPapar, tempoh = Math.max(2000, TEMPOH_NAIK - (mulaNaik ? performance.now() - mulaNaik : 0));
   susunRoda(rm(s.akhir)); roda.forEach(lukisRoda);
@@ -104,7 +133,7 @@ function naikkan() {
       r.p = r.dari + (r.ke - r.dari) * (1 - (1 - y) ** 3); lukisRoda(r);
       if (y > .8) r.e.style.width = lebarAngka[r.angka] + 'em';
     });
-    lukisBar(x < 1 ? dari + (s.akhir - dari) * (1 - (1 - x) ** 3) : s.akhir, s);
+    lukisBar(x < 1 ? dari + (s.akhir - dari) * (1 - (1 - x) ** 3) : s.akhir);
     if (x < 1) bingkaiNaik = requestAnimationFrame(langkah);
     else setTimeout(() => { if (menuju === s.akhir && sasaran.akhir === s.akhir) $('#terkumpul').textContent = rm(s.akhir); }, 350);
   };
@@ -112,35 +141,15 @@ function naikkan() {
 }
 {
   const n = e => Number(e.textContent.replace(/[^\d.]/g, ''));
-  if (menunggu()) putarAwal(n($('#terkumpul')), n($('[data-kos1]')), $('#bar'));
+  if (menunggu()) putarAwal(n($('#terkumpul')));
 }
 function paparKutipan(t, k, tarikh, lama) {
   if (!(t > 0 && k > 0)) return false;
   $('#tajuk-papan').textContent = lama ? 'Jumlah setakat ' + String(tarikh).split(',')[0] : 'Jumlah terkumpul';
   $('#tarikh').textContent = tarikh;
-  $$('[data-kos1]').forEach(e => { e.textContent = rm(k); });
-  $$('[data-kos2]').forEach(e => { e.textContent = rm(FASA_2.kos); });
-  $$('[data-lebar]').forEach(e => { e.style.flex = e.dataset.lebar === '1' ? k : FASA_2.kos; });
-  const cukup = t >= k, lot = n => n.toLocaleString('en-MY');
-  $('#siap').hidden = $('#fasa-dua').hidden = !cukup;
-  $('#dua-fasa').hidden = cukup;
-  if (cukup && sasaran?.bar !== $('#bar-2')) nilaiPapar = 0; // Fasa 2 dikira semula dari RM0
-  if (cukup) { // lantai sudah cukup: jumlah selebihnya dikira untuk bumbung
-    const t2 = t - k, siap = Math.floor(t2 / LOT);
-    $('#tajuk').textContent = 'Hadiahkan teduhan untuk satu lagi sujud';
-    $('#guna-lot').textContent = 'untuk bumbung';
-    if (!lama) $('#tajuk-papan').textContent = 'Terkumpul untuk bumbung';
-    sasaran = { akhir: Math.round(t2 * 100) / 100, penuh: FASA_2.kos, bar: $('#bar-2') };
-    $('#baki-2').textContent = rm(Math.max(0, FASA_2.kos - t2));
-    $('#lot-kiri').textContent = lot(siap); $('#teks-kiri').textContent = 'Telah diwaqafkan';
-    $('#lot-kanan').textContent = lot(Math.max(0, Math.ceil(FASA_2.kos / LOT) - siap)); $('#teks-kanan').textContent = 'Masih diperlukan';
-    $('#catatan').textContent = 'Lot Fasa 2';
-  } else {
-    sasaran = { akhir: t, penuh: k, bar: $('#bar'), peratus: true };
-    $('#baki').textContent = rm(k - t);
-    $('#lot-kiri').textContent = lot(Math.ceil(k / LOT) - Math.floor(t / LOT));
-    $('#lot-kanan').textContent = lot(Math.ceil(FASA_2.kos / LOT));
-  }
+  FASA[0].kos = k;
+  susunFasa(t); lukisBar(nilaiPapar);
+  sasaran = { akhir: t };
   if (!menunggu()) naikkan();
   return true;
 }
@@ -202,7 +211,7 @@ ambilJson('data.json', { cache: 'no-store' }).then(d => {
 let ditinggal = 0;
 function putarSemula() {
   if (!sasaran || menunggu()) return;
-  putarAwal(sasaran.akhir, sasaran.penuh, sasaran.bar);
+  putarAwal(sasaran.akhir);
   if (!adaExcel) { setTimeout(naikkan, 800); return; }
   const s = sasaran;
   kutipanExcel().catch(() => { sasaran = s; naikkan(); });

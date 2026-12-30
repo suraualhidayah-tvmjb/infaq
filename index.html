@@ -19,7 +19,7 @@
 <link rel="preload" as="font" type="font/woff2" href="fon/jakarta.woff2" crossorigin>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-<script src="tetapan.js?v=f9"></script>
+<script src="tetapan.js?v=f15"></script>
 <script>
 // jumlah terkini diminta seawal mungkin; angka dalam laman disorok (kelas "muat") sehingga jawapan sampai
 document.documentElement.classList.add('muat');
@@ -29,7 +29,7 @@ if (location.hostname.endsWith('github.io') && KUTIPAN_API) {
 setTimeout(function () { document.documentElement.classList.remove('muat'); }, 12000); // jaga-jaga jika skrip.js gagal dimuat
 </script>
 <link rel="stylesheet" href="gaya.css?v=f9">
-<link rel="stylesheet" href="muka.css?v=f12">
+<link rel="stylesheet" href="muka.css?v=f15">
 </head>
 <body>
 <header class="atas"><div class="baris">
@@ -44,24 +44,13 @@ setTimeout(function () { document.documentElement.classList.remove('muat'); }, 1
     <h1 id="tajuk">Hadiahkan ruang untuk satu lagi sujud</h1>
     <p class="m-harga"><b>1 Lot = RM50</b><span id="guna-lot">lantai dan bumbung</span></p>
     <div class="m-papan">
-      <p class="m-siap" id="siap" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><span>Alhamdulillah, kutipan lantai sudah cukup</span></p>
       <p class="m-tajuk-papan" id="tajuk-papan">Jumlah terkumpul</p>
       <p class="m-besar"><span id="terkumpul">RM31,126</span></p>
-      <div id="dua-fasa">
-        <div class="m-dua" aria-hidden="true"><div class="m-bar" data-lebar="1" style="flex:31779"><i id="bar" style="width:97.9%"></i></div><div class="m-bar kosong" data-lebar="2" style="flex:38130"></div></div>
-        <dl class="m-dua m-dua-teks">
-          <div data-lebar="1" style="flex:31779"><dt>Fasa 1: Lantai <b id="peratus">97%</b></dt><dd class="emas-besar" data-kos1>RM31,779</dd><dd class="kecil">kurang <span id="baki">RM653</span></dd></div>
-          <div data-lebar="2" style="flex:38130"><dt>Fasa 2: Bumbung</dt><dd class="emas-besar" data-kos2>RM38,130</dd><dd class="kecil">Anggaran kasar</dd></div>
-        </dl>
+      <div id="fasa">
+        <div class="m-fasa" data-i="1"><p><span>Fasa 2: <b>Bumbung</b></span><em>0%</em></p><div class="m-bar" aria-hidden="true"><i style="width:0"></i></div><p class="m-baki"><span><b>RM0</b> / RM38,130*</span><span><b>763 lot</b> diperlukan</span></p></div>
+        <div class="m-fasa" data-i="0"><p><span>Fasa 1: <b>Lantai</b></span><em>97%</em></p><div class="m-bar" aria-hidden="true"><i style="width:97.9%"></i></div><p class="m-baki"><span><b>RM31,126</b> / RM31,779</span><span><b>14 lot</b> lagi</span></p></div>
       </div>
-      <div id="fasa-dua" hidden>
-        <div class="m-bar" aria-hidden="true"><i id="bar-2" style="width:0"></i></div>
-        <dl class="m-kos"><div><dt>Anggaran kasar</dt><dd data-kos2>RM38,130</dd></div><div><dt>Masih kurang</dt><dd id="baki-2">RM38,130</dd></div></dl>
-      </div>
-      <dl class="m-kiraan">
-        <div><dd><b id="lot-kiri">14</b> lot</dd><dt id="teks-kiri">Lagi untuk lantai</dt></div>
-        <div><dd><b id="lot-kanan">763</b> lot</dd><dt id="teks-kanan">Untuk bumbung</dt></div>
-      </dl>
+      <p class="m-nota">* Anggaran kasar</p>
       <div class="m-kaki"><p class="m-kemas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 4 7-8M20 13V8h-5"/></svg><span><b id="hari-bil">12 infaq pada 28 Disember</b><span id="hari-rm">berjumlah RM458.73</span></span></p>
       <p class="m-kemas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>Kemas kini terakhir<b id="tarikh">28 Disember 2026, 9:02 malam</b></span></p></div>
     </div>
@@ -202,6 +191,6 @@ setTimeout(function () { document.documentElement.classList.remove('muat'); }, 1
 <dialog id="lihat" aria-labelledby="tajuk-gambar"><div class="kepala"><h2 id="tajuk-gambar"></h2><button data-tutup>Tutup</button></div><p id="butiran-gambar"></p><div id="gambar-besar"></div></dialog>
 <dialog id="halaman-ajk" aria-label="Contoh halaman Bendahari"><div class="kepala"><h2>Contoh halaman Bendahari</h2><button data-tutup>Tutup</button></div></dialog>
 <div id="pesan" role="status" popover="manual"></div>
-<script src="skrip.js?v=f12"></script>
+<script src="skrip.js?v=f15"></script>
 </body>
 </html>
