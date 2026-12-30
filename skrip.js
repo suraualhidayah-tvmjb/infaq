@@ -74,19 +74,22 @@ function susunFasa(t) {
   const bulat = n => Math.round(n * 100) / 100, bil = n => n.toLocaleString('en-MY') + ' lot';
   let buka = 2; // Fasa 1 dan Fasa 2 sentiasa kelihatan
   while (buka < FASA.length && FASA[buka - 1].kos && isiFasa(t, buka - 1) >= FASA[buka - 1].kos * BUKA_FASA) buka++;
+  const aktif = Math.min(buka - 1, FASA.filter((f, i) => f.kos && isiFasa(t, i) >= f.kos).length); // fasa yang sedang diisi: angka lot dibesarkan
   const senarai = FASA.slice(0, buka).map((f, i) => {
     const isi = bulat(isiFasa(t, i)), cukup = f.kos > 0 && isi >= f.kos;
     const kiri = '<b>' + rm(isi) + '</b> / ' + (f.kos ? rm(f.kos) + (f.anggaran ? '*' : '') : 'anggaran menyusul');
     const kanan = !f.kos ? (isi ? '' : 'Baru dibuka')
-      : '<b>' + bil(Math.ceil(f.kos / LOT) - Math.floor(isi / LOT)) + '</b> ' + (isi ? 'lagi' : 'diperlukan');
+      : i === aktif ? 'kurang <b>' + rm(bulat(f.kos - isi)) + '</b>' : '<b>' + bil(Math.ceil(f.kos / LOT)) + '</b> diperlukan';
+    const sudah = Math.floor(isi / LOT), kira = (n, teks) => '<div><dd><b>' + n.toLocaleString('en-MY') + '</b> lot</dd><dt>' + teks + '</dt></div>';
+    const lot = i === aktif && f.kos ? '<dl class="m-lot">' + kira(sudah, 'Telah diwaqafkan') + kira(Math.ceil(f.kos / LOT) - sudah, 'Masih diperlukan') + '</dl>' : '';
     return { nama: f.nama, cukup, html: '<div class="m-fasa' + (cukup ? ' cukup' : '') + '" data-i="' + i + '"><p><span>Fasa ' + (i + 1) + ': <b>' + f.nama + '</b>'
       + (cukup ? ' <small>' + rm(f.kos) + (f.anggaran ? '*' : '') + '</small>' : '') + '</span><em>'
       + (cukup ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>Cukup' : '') + '</em></p>'
       + '<div class="m-bar" aria-hidden="true"><i style="width:0"></i></div>'
-      + (cukup ? '' : '<p class="m-baki"><span>' + kiri + '</span><span>' + kanan + '</span></p>') + '</div>' };
+      + (cukup ? '' : '<p class="m-baki"><span>' + kiri + '</span><span>' + kanan + '</span></p>' + lot) + '</div>' };
   });
   $('#fasa').innerHTML = senarai.map(x => x.html).reverse().join('');
-  const baki = senarai.filter(x => !x.cukup), aktif = Math.max(0, senarai.findIndex(x => !x.cukup));
+  const baki = senarai.filter(x => !x.cukup);
   $('#tajuk').textContent = FASA[aktif].tajuk;
   $('#guna-lot').textContent = (baki.length > 1 ? '' : 'untuk ') + baki.map(x => x.nama.toLowerCase()).join(' dan ');
   $('#catatan').textContent = 'Lot Fasa ' + (aktif + 1);
