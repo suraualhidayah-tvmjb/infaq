@@ -27,9 +27,9 @@ function pesan(teks) {
 /* angka kutipan: jumlah terkini daripada Excel kutipan (KUTIPAN_API). Sementara menunggu, angka disorok supaya jumlah lama tidak
    disangka jumlah terkini. Jika Excel lambat atau gagal, angka simpanan dipaparkan dengan tajuk "Jumlah setakat <tarikh>". */
 let langsung = null, simpanan = 0;
-/* roda nombor: setiap angka berpusing seperti meter sebaik laman dibuka, kemudian berhenti satu demi satu dari kiri
-   pada jumlah sebenar daripada Excel. Bar fasa dan peratus memanjang serentak. */
-const TEMPOH_NAIK = 3500, LAJU = 13; // LAJU: angka sesaat semasa berpusing
+/* roda nombor: setiap angka berpusing di tempatnya sebaik laman dibuka dan berhenti pada jumlah terkini, semuanya dalam 3 saat.
+   Jika Excel belum menjawab, angka terakhir yang diketahui dipaparkan dahulu dan hanya angka yang berubah berpusing sekali lagi. */
+const TEMPOH_NAIK = 3000, TEMPOH_HENTI = 800, LAJU = 13; // milisaat; LAJU: angka sesaat semasa berpusing
 let sasaran = null, nilaiPapar = 0, bingkaiNaik = 0, mulaNaik = 0, roda = [], menuju = null;
 const kurangGerak = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const menunggu = () => document.documentElement.classList.contains('muat');
@@ -118,14 +118,14 @@ function naikkan() {
   cancelAnimationFrame(bingkaiNaik);
   if (kurangGerak) { lukisBar(s.akhir); $('#terkumpul').textContent = rm(s.akhir); return; }
   if (nilaiPapar > s.akhir) nilaiPapar = 0;
-  const dari = nilaiPapar, tempoh = Math.max(2000, TEMPOH_NAIK - (mulaNaik ? performance.now() - mulaNaik : 0));
+  const dari = nilaiPapar, tempoh = Math.max(TEMPOH_HENTI, TEMPOH_NAIK - (mulaNaik ? performance.now() - mulaNaik : 0));
   susunRoda(rm(s.akhir)); roda.forEach(lukisRoda);
   const akhir = roda.length - 1;
   roda.forEach((r, i) => {
     r.masa = tempoh * (akhir ? .5 + .5 * i / akhir : 1); r.dari = r.p;
     // jarak dipilih supaya roda perlahan daripada laju semasa dan berhenti tepat pada angkanya
     const j = r.p + r.laju * r.masa / 3000;
-    r.ke = r.angka + 10 * Math.max(Math.ceil((r.p - r.angka) / 10), Math.round((j - r.angka) / 10));
+    r.ke = r.angka + 10 * Math.max(Math.ceil((r.p - r.angka) / 10 - 1e-6), Math.round((j - r.angka) / 10));
   });
   let mula = 0;
   const langkah = w => {
@@ -146,6 +146,7 @@ function naikkan() {
   const n = e => Number(e.textContent.replace(/[^\d.]/g, ''));
   if (menunggu()) putarAwal(n($('#terkumpul')));
 }
+const mulaLaman = performance.now();
 function paparKutipan(t, k, tarikh, lama) {
   if (!(t > 0 && k > 0)) return false;
   $('#tajuk-papan').textContent = lama ? 'Jumlah setakat ' + String(tarikh).split(',')[0] : 'Jumlah terkumpul';
@@ -206,7 +207,8 @@ ambilJson('data.json', { cache: 'no-store' }).then(d => {
   }
 }).catch(() => {}).then(() => {
   if (!adaExcel) { dedah(); return siapKutipan(); }
-  setTimeout(() => { dedah(); siapKutipan(); }, 8000);
+  setTimeout(dedah, Math.max(0, TEMPOH_NAIK - TEMPOH_HENTI - (performance.now() - mulaLaman)));
+  setTimeout(siapKutipan, 8000);
   return kutipanExcel(window.kutipanAwal).catch(() => kutipanExcel()).catch(() => {}).then(() => { dedah(); siapKutipan(); return kiraPelawat(); });
 }).catch(() => {});
 
