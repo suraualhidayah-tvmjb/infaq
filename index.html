@@ -28,16 +28,15 @@ if (location.hostname.endsWith('github.io') && KUTIPAN_API) {
 }
 setTimeout(function () { document.documentElement.classList.remove('muat'); }, 12000); // jaga-jaga jika skrip.js gagal dimuat
 </script>
-<link rel="stylesheet" href="gaya.css?v=f18">
+<link rel="stylesheet" href="gaya.css?v=f24">
 <link rel="stylesheet" href="muka.css?v=f16">
 </head>
 <body>
 <header class="atas"><div class="baris">
 <a class="jenama" href="#kutipan"><img src="gambar/logo.png" alt=""><span>Surau Al-Hidayah<small>TVETMARA Johor Bahru</small></span></a>
-<nav class="menu" id="menu" aria-label="Menu utama"><a href="#kutipan">Kutipan</a><a href="#plan">Plan 3D</a><a href="#video">Video</a><a href="#kerja">Garis masa</a><button data-resit>Minta resit</button><a class="butang masuk-ajk" href="admin.html" rel="nofollow" data-ada-resit>Log masuk</a><a class="butang emas" href="#infaq">Jom infaq</a></nav>
+<nav class="menu" id="menu" aria-label="Menu utama"><a href="#kutipan">Kutipan</a><a href="#plan">Plan 3D</a><a href="#video">Video</a><a href="#kerja">Garis masa</a><button data-resit>Minta resit</button><a id="m-permohonan" href="admin.html#permohonan" hidden>Permohonan resit</a><a id="m-rekod" href="admin.html#rekod" hidden>Rekod bank</a><a id="m-dokumen" href="admin.html#dokumen" hidden>Dokumen</a><a id="m-melimpah" href="admin.html#melimpah" hidden>Solat melimpah</a><a class="butang masuk-ajk" href="admin.html" rel="nofollow" data-ada-resit>Log masuk</a><a class="butang emas" href="#infaq">Jom infaq</a></nav>
 <button id="buka-menu" aria-expanded="false" aria-controls="menu">Menu</button>
 </div></header>
-<nav class="bar-admin" id="bar-admin" aria-label="Menu admin" hidden><b></b><a href="admin.html#dokumen">Dokumen</a><a href="admin.html#garismasa">Garis masa + dokumen</a><a href="admin.html#melimpah">Gambar solat melimpah</a><a href="admin.html#permohonan">Permohonan resit</a><a href="admin.html#rekod">Rekod bank</a><a href="admin.html#keluar">Log keluar</a></nav>
 
 <header class="m-depan" id="kutipan">
   <div class="m-gambar"><picture><source media="(max-width: 799px)" srcset="gambar/hero-telefon.webp"><img src="gambar/hero.webp" alt="Surau Al-Hidayah TVETMARA Johor Bahru dengan bumbung hijau, dilihat dari halaman surau" width="1500" height="1200" fetchpriority="high"></picture></div>
@@ -120,6 +119,7 @@ setTimeout(function () { document.documentElement.classList.remove('muat'); }, 1
 <section class="kerja" id="kerja"><div class="isi">
 <h2>Garis masa projek</h2>
 <p class="seterusnya"><b>Seterusnya</b> Lantai konkrit Fasa 1 dijadualkan siap pada 30 Disember 2026 (tertakluk pada cuaca musim hujan). Selepas itu, Fasa 2: bumbung.</p>
+<p id="status-dok" role="status" hidden></p>
 <ol class="garis-masa" id="garis-masa"></ol>
 </div></section>
 
@@ -150,7 +150,7 @@ setTimeout(function () { document.documentElement.classList.remove('muat'); }, 1
 <footer><div class="isi">
 <div><b>Surau Al-Hidayah</b>TVETMARA Johor Bahru<p id="pelawat" hidden></p></div>
 <div><b>Pengerusi</b><a href="tel:+60133561774">013-356 1774</a></div>
-<div><b>Bendahari</b><a href="tel:+60108038100">010-803 8100</a><a class="masuk-ajk" href="admin.html" rel="nofollow" data-ada-resit>Log masuk Admin</a></div>
+<div><b>Bendahari</b><a href="tel:+60108038100">010-803 8100</a></div>
 </div></footer>
 
 <div class="makluman" id="makluman"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.7c0 5.4-7.5 10-7.5 10z"/></svg><p><b></b><span></span></p><button type="button" aria-label="Tutup makluman infaq">×</button></div>
@@ -192,6 +192,6 @@ setTimeout(function () { document.documentElement.classList.remove('muat'); }, 1
 <dialog id="lihat" aria-labelledby="tajuk-gambar"><div class="kepala"><h2 id="tajuk-gambar"></h2><button data-tutup>Tutup</button></div><p id="butiran-gambar"></p><div id="gambar-besar"></div></dialog>
 <dialog id="halaman-ajk" aria-label="Contoh halaman Bendahari"><div class="kepala"><h2>Contoh halaman Bendahari</h2><button data-tutup>Tutup</button></div></dialog>
 <div id="pesan" role="status" popover="manual"></div>
-<script src="skrip.js?v=f18"></script>
+<script src="skrip.js?v=f24"></script>
 </body>
 </html>

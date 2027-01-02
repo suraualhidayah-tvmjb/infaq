@@ -253,16 +253,83 @@ const HAD_SLIP = 8 * 1024 * 1024;
 const borang = $('#borang-resit'), slip = $('#r-slip');
 // Laman sebenar tanpa pautan penyimpanan: butang disorok supaya tiada permohonan yang hilang
 const simulasi = !LAMAN_SEBENAR;
-// Selepas log masuk sebagai admin, muka depan kekal sama dan hanya bar ini ditambah. Dokumen tetap diminta daripada pelayan dengan sesi.
-function barAdmin() {
-  let s = {};
-  try { s = JSON.parse(sessionStorage.getItem('bendahari')) || {}; } catch { /* tiada sesi */ }
-  const ada = !!(s.token && s.dokumen && Date.now() - s.guna < 15 * 6e4), b = $('#bar-admin');
-  b.hidden = !ada;
-  $('b', b).textContent = ada ? s.nama + ', Admin' : '';
-  const m = $('.menu .masuk-ajk'); m.textContent = ada ? 'Admin' : 'Log masuk'; m.href = ada ? 'admin.html#dokumen' : 'admin.html';
+// Selepas log masuk: bar atas mendapat Dokumen, Solat melimpah dan Log keluar, dan garis masa mendapat pautan dokumen.
+// Senarai dan isi dokumen diminta daripada pelayan dengan sesi; tiada apa-apa tentangnya disimpan dalam laman ini.
+const pautanMasuk = $('.masuk-ajk');
+function bacaSesi() {
+  try { const s = JSON.parse(sessionStorage.getItem('bendahari')) || {}; return s.token && Date.now() - s.guna < 15 * 6e4 ? s : {}; } catch { return {}; }
 }
-barAdmin(); setInterval(barAdmin, 3e4); addEventListener('pageshow', barAdmin);
+function tamatSesi() { try { sessionStorage.removeItem('bendahari'); sessionStorage.removeItem('kunci-dok'); sessionStorage.removeItem('senarai-dokumen'); } catch { /* tiada simpanan */ } semakSesi(); }
+async function mintaSesi(aksi, s) {
+  return (await fetch(RESIT_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ aksi, token: s.token }) })).json();
+}
+let tokenDokumen = '', failDok = null, langkahAwam = null;
+function semakSesi() {
+  const s = simulasi ? {} : bacaSesi();
+  document.documentElement.classList.toggle('ada-sesi', !!s.token);
+  $('#m-dokumen').hidden = $('#m-melimpah').hidden = !s.dokumen;
+  $('#m-permohonan').hidden = !s.token;
+  $('#m-rekod').hidden = !s.token || s.peranan !== 'bendahari';
+  pautanMasuk.classList.toggle('sedang-masuk', !!s.token);
+  if (s.token) pautanMasuk.replaceChildren(buat('b', '', s.dokumen ? 'Admin' : 'Bendahari'), ' ', buat('small', '', 'Log keluar'));
+  else pautanMasuk.textContent = 'Log masuk';
+  const t = s.dokumen ? s.token : '';
+  if (t !== tokenDokumen) { tokenDokumen = t; failDok = null; statusDok(''); if (t) { failDok = bacaSenarai(t); ambilSenaraiDokumen(s); } else { buangSenarai(); buangBingkai(); } lukisGarisMasa(); }
+}
+// Senarai (nama fail sahaja) disimpan dalam tab ini sehingga log keluar, supaya pautan terus keluar apabila kembali ke muka depan
+function bacaSenarai(t) { try { const x = JSON.parse(sessionStorage.getItem('senarai-dokumen')); return x && x.token === t ? x.fail : null; } catch { return null; } }
+function buangSenarai() { try { sessionStorage.removeItem('senarai-dokumen'); } catch { /* tiada simpanan */ } }
+function statusDok(teks, cuba) {
+  const e = $('#status-dok'); e.hidden = !teks; e.replaceChildren(teks);
+  if (cuba) { const b = buat('button', '', 'Cuba lagi'); b.onclick = cuba; e.append(' ', b); }
+}
+async function ambilSenaraiDokumen(s) {
+  if (!failDok) statusDok('Memuatkan dokumen garis masa...');
+  try {
+    const r = await mintaSesi('dokumen', s);
+    if (tokenDokumen !== s.token) return;
+    if (r.luput) { tamatSesi(); return; }
+    if (!r.ok) throw 0;
+    const baharu = r.kumpulan.flatMap(k => k.fail), sama = JSON.stringify(baharu) === JSON.stringify(failDok);
+    failDok = baharu; statusDok('');
+    try { sessionStorage.setItem('senarai-dokumen', JSON.stringify({ token: s.token, fail: baharu })); } catch { /* tiada simpanan */ }
+    if (!sama) lukisGarisMasa();
+  } catch { if (tokenDokumen === s.token && !failDok) statusDok('Dokumen garis masa tidak dapat dimuatkan.', () => ambilSenaraiDokumen(s)); }
+}
+pautanMasuk.onclick = e => {
+  const s = bacaSesi();
+  if (!s.token) return;
+  e.preventDefault();
+  mintaSesi('keluar', s).catch(() => {});
+  tamatSesi(); pesan('Anda telah log keluar.');
+};
+// Paparan dokumen dimuat dalam bingkai tersembunyi sebaik log masuk, dan semua dokumen diambil awal di situ supaya terbuka terus apabila ditekan
+let bingkaiDok = null, bingkaiSedia = false, tungguBuka = null, asalFokus = null;
+function sediaBingkai() {
+  if (!bingkaiDok) {
+    bingkaiDok = buat('iframe'); bingkaiDok.id = 'bingkai-dokumen'; bingkaiDok.title = 'Dokumen'; bingkaiDok.allow = 'fullscreen'; bingkaiDok.hidden = true;
+    bingkaiDok.src = 'admin.html#lihat'; document.body.append(bingkaiDok);
+  } else if (bingkaiSedia && failDok) bingkaiDok.contentWindow.sediaFail(failDok);
+}
+function buangBingkai() { tutupBingkai(); if (bingkaiDok) bingkaiDok.remove(); bingkaiDok = null; bingkaiSedia = false; tungguBuka = null; }
+function tutupBingkai() {
+  if (!bingkaiDok || bingkaiDok.hidden) return;
+  bingkaiDok.hidden = true; document.body.classList.remove('kunci'); if (asalFokus) asalFokus.focus({ preventScroll: true });
+}
+function lihatDokumen(fail, mula) {
+  sediaBingkai(); asalFokus = document.activeElement;
+  bingkaiDok.hidden = false; document.body.classList.add('kunci'); bingkaiDok.focus();
+  if (bingkaiSedia) bingkaiDok.contentWindow.bentang(fail, mula); else tungguBuka = [fail, mula];
+}
+addEventListener('message', e => {
+  if (!bingkaiDok || e.origin !== location.origin || e.source !== bingkaiDok.contentWindow) return;
+  if (e.data === 'bingkai-sedia') {
+    bingkaiSedia = true;
+    if (tungguBuka) bingkaiDok.contentWindow.bentang(...tungguBuka);
+    tungguBuka = null; if (failDok) bingkaiDok.contentWindow.sediaFail(failDok);
+  } else if (e.data === 'tutup-dokumen') tutupBingkai();
+  else if (e.data === 'sesi-tamat') { buangBingkai(); tamatSesi(); pesan('Sesi telah tamat. Sila log masuk semula.'); }
+});
 if (!simulasi && !RESIT_API) $$('[data-resit], [data-ada-resit]').forEach(e => { e.hidden = true; });
 $('#pratonton-resit').hidden = !simulasi;
 // dibuka dalam bingkai (pautan Apps Script lama): log masuk di tab sendiri, dengan alamat laman kelihatan
@@ -436,10 +503,21 @@ function lukisLangkah(l, terkini) {
   if (terkini) bila.append(buat('em', '', 'Terkini'));
   const kad = buat(ada ? 'button' : 'div', 'kad'), muka = buat('span', ada ? 'muka ada' : 'muka', ada ? '' : hari + BULAN[b - 1]), isi = buat('span', 'isi-kad');
   if (ada) muka.append(gambarKecil(l.gambar[0])); else muka.setAttribute('aria-hidden', 'true');
-  isi.append(buat('b', '', l.tajuk), buat('span', '', l.butiran));
-  if (ada) { isi.append(buat('i', '', 'Lihat ' + ada + ' gambar')); kad.onclick = () => lihatLangkah(l, penuh); }
+  isi.append(buat('b', '', l.tajuk), buat('span', '', l.butiran || ''));
+  const dok = l.dok || [];
+  if (ada) { if (!dok.length) isi.append(buat('i', '', 'Lihat ' + ada + ' gambar')); kad.onclick = () => lihatLangkah(l, penuh); }
   kad.append(muka, isi);
-  li.append(bila, kad);
+  if (dok.length) { // log masuk admin sahaja: satu pautan untuk setiap dokumen, kemudian gambar
+    const luar = buat('div', 'kad ada-dok'), P = buat('div', 'pautan-dok'), urut = [...dok].sort((a, b) => jenisDok(a) - jenisDok(b));
+    urut.forEach((f, i) => {
+      const x = buat('button', 'lihat-dok', 'Lihat ' + namaPautan(f, urut, l));
+      x.onclick = () => lihatDokumen(urut, i);
+      x.onpointerenter = () => { if (bingkaiSedia) bingkaiDok.contentWindow.ambilFail(f).catch(() => {}); };
+      P.append(x);
+    });
+    if (ada) { const x = buat('button', 'lihat-gambar', 'Lihat ' + ada + ' gambar'); x.onclick = kad.onclick; P.append(x); }
+    kad.className = 'kad-dalam'; luar.append(kad, P); li.append(bila, luar);
+  } else li.append(bila, kad);
   return li;
 }
 // tayangan gambar terkini: tiga langkah teratas yang ada gambar, jadi ikut sendiri apabila garis-masa.json ditambah
@@ -471,9 +549,77 @@ function tayangGambar(L) {
   }, 4000);
   tanda(); butang();
 }
+/* garis masa selepas log masuk admin: langkah dari garis-masa.json awam, dokumen dari pelayan.
+   Nama fail bermula dengan tarikh ("2026-12-16 Surat ..."). Dokumen masuk ke langkah yang tarikhnya sama (atau disebut dalam butirannya)
+   dan berkongsi perkataan; jika tiada, dokumen menjadi langkahnya sendiri pada tarikh itu. */
+const tajukFail = n => n.replace(/\.(pdf|jpe?g|png)$/i, '').replace(/^\d{4}-\d\d(-\d\d)?\s+/, '').replace(/_/g, ' ');
+const tarikhFail = n => (n.match(/^(\d{4}-\d\d(?:-\d\d)?)\s/) || [])[1] || '';
+const perkataan = t => new Set((t.toLowerCase().match(/[a-z]{5,}/g) || []).filter(x => !['surau', 'kerja', 'projek', 'surat'].includes(x)));
+function susunMasa(langkah, fail) {
+  const L = langkah.map(l => ({ ...l, dok: [] })), tanpa = [];
+  for (const f of fail) {
+    const t = tarikhFail(f.nama), w = [...perkataan(tajukFail(f.nama))];
+    if (!t) { tanpa.push(f); continue; }
+    const sebut = t.length > 7 ? new RegExp('(^|\\D)' + tarikhPendek(t) + '\\w*\\b') : null;
+    // surat jemputan masuk ke kad mesyuaratnya sendiri, walaupun tarikh suratnya lebih awal
+    const undang = (tajukFail(f.nama).match(/^Jemputan (mesyuarat [a-z]+)\b(?!-)/) || [])[1];
+    let terbaik = undang && L.find(l => !l.sendiri && l.tajuk.toLowerCase() === undang) || null, markah = terbaik ? 99 : 0;
+    for (const l of L) {
+      if (l.sendiri || !(l.tarikh === t || sebut && l.tarikh.slice(0, 4) === t.slice(0, 4) && sebut.test(l.butiran || ''))) continue;
+      const a = perkataan(l.tajuk), b = perkataan(l.butiran || ''), m = w.reduce((n, x) => n + (a.has(x) ? 2 : b.has(x) ? 1 : 0), 0);
+      if (m > markah) { markah = m; terbaik = l; }
+    }
+    // dokumen sokongan masuk ke peristiwanya: sebut harga ke mesyuarat yang menilainya, resit bayaran ke pelantikan kontraktor, makluman projek ke kelulusan
+    const n = tajukFail(f.nama), awam = L.filter(l => !l.sendiri);
+    if (!terbaik && /^Sebut harga/.test(n)) terbaik = awam.filter(l => /^Mesyuarat/.test(l.tajuk) && l.tarikh >= t).pop();
+    if (!terbaik && /^Resit bayaran/.test(n)) terbaik = awam.find(l => /^Kontraktor/.test(l.tajuk) && l.tarikh <= t);
+    if (!terbaik && /^Makluman/.test(n)) terbaik = awam.find(l => /meluluskan kerja/.test(l.tajuk) && l.tarikh <= t);
+    const kutipan = /^(Permohonan kebenaran kutipan|Ajakan|Penghargaan)/.test(n);
+    if (!terbaik && kutipan) { terbaik = L.find(l => l.kutipan); if (terbaik && t > terbaik.tarikh) terbaik.tarikh = t; }
+    terbaik = terbaik || L.find(l => l.sendiri && !l.kutipan && !kutipan && l.tarikh === t);
+    if (!terbaik) L.push(terbaik = { tarikh: t, tajuk: 'Dokumen', gambar: [], dok: [], sendiri: true, kutipan });
+    terbaik.dok.push(f);
+  }
+  const kunci = l => l.tarikh.length > 7 ? l.tarikh : l.tarikh + '-99'; // bulan sahaja: selepas semua tarikh bulan itu
+  return [L.map((l, i) => [l, i]).sort(([a, i], [b, j]) => kunci(b).localeCompare(kunci(a)) || i - j).map(x => x[0]), tanpa];
+}
+const jenisDok = f => { const n = tajukFail(f.nama); return /^Jemputan/.test(n) ? 0 : /^Minit/.test(n) ? 1 : 2; };
+const kecilAwal = t => /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
+function namaPautan(f, semua, l) {
+  const n = tajukFail(f.nama), j = jenisDok(f);
+  if (l.sendiri && semua.length === 1) return /^(Resit|Sebut)/.test(n) ? kecilAwal(n.split(' ')[0]) + (/^Sebut/.test(n) ? ' harga' : '') : 'surat';
+  if (j < 2 && semua.filter(x => jenisDok(x) === j).length === 1) return j ? 'minit mesyuarat' : 'surat jemputan';
+  if (/^Surat kebenaran/.test(n)) return 'surat kelulusan Pengarah';
+  if (/^Pelantikan/.test(n)) return 'surat pelantikan';
+  if (/^Surat setuju terima/.test(n)) return 'surat setuju terima';
+  const t = tarikhFail(f.nama), bila = t.length > 7 && t !== l.tarikh ? ' (' + tarikhPendek(t) + ')' : '', m = n.replace(/ \(\d+\)$/, '');
+  if (/^Resit bayaran pendahuluan/.test(n)) return 'resit bayaran pendahuluan' + bila;
+  if (/^(Makluman|Ajakan|Permohonan|Penghargaan)/.test(n)) return 'surat ' + kecilAwal(m) + bila;
+  return kecilAwal(n);
+}
+function tajukKad(l) {
+  const n = l.dok.map(f => tajukFail(f.nama));
+  if (l.kutipan) return 'Surat kutipan dan sumbangan';
+  if (n.length === 1) return n[0];
+  if (n.every(x => /^Sebut harga/.test(x))) return 'Sebut harga kontraktor';
+  if (n.every(x => /^Jemputan/.test(x))) return 'Surat jemputan mesyuarat';
+  return l.tarikh.length > 7 ? 'Dokumen projek' : 'Dokumen perancangan projek';
+}
+function lukisGarisMasa() {
+  if (!langkahAwam) return;
+  let L = langkahAwam;
+  if (failDok) {
+    L = susunMasa(langkahAwam, failDok)[0]; // dokumen tanpa tarikh kekal dalam tab Dokumen sahaja
+    L.filter(l => l.sendiri).forEach(l => { l.tajuk = tajukKad(l); });
+    sediaBingkai();
+  }
+  const terkini = langkahAwam[0].tarikh + langkahAwam[0].tajuk;
+  $('#garis-masa').replaceChildren(...L.map(l => lukisLangkah(l, l.tarikh + l.tajuk === terkini)));
+}
 fetch('garis-masa.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject())
-  .then(L => { $('#garis-masa').replaceChildren(...L.map((l, i) => lukisLangkah(l, i === 0))); tayangGambar(L); })
+  .then(L => { langkahAwam = L; lukisGarisMasa(); tayangGambar(L); })
   .catch(() => $('#garis-masa').replaceWith(buat('p', '', 'Garis masa tidak dapat dimuatkan. Sila muat semula laman.')));
+semakSesi(); setInterval(semakSesi, 2e4); addEventListener('pageshow', semakSesi);
 
 /* sebab bertukar */
 const sebab = $$('.sebab > div'), titik = $$('.pilih-sebab button');
