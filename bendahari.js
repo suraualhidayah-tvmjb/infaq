@@ -90,7 +90,7 @@ function kepala(semasa) {
   $('#menu').hidden = !sesi.token;
   $('#menu-fail').hidden = sesi.peranan !== 'bendahari';
   $('#menu-masa').hidden = $('#menu-dokumen').hidden = $('#menu-melimpah').hidden = !sesi.dokumen;
-  $('#siapa').textContent = sesi.token ? sesi.nama : 'Halaman Bendahari';
+  $('#siapa').textContent = sesi.token ? sesi.nama + (sesi.dokumen ? ', Admin' : '') : 'Halaman Admin';
   document.querySelectorAll('[data-pergi]').forEach(b => { if (b.dataset.pergi === semasa) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
 }
 const T = $('#tetingkap');

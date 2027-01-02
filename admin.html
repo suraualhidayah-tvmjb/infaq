@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halaman Admin, Surau Al-Hidayah</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="gambar/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="bendahari.css?v=3">
+</head>
+<body>
+<header>
+<a class="jenama" href="index.html"><img src="gambar/logo.png" alt=""><span>Surau Al-Hidayah<small id="siapa">Halaman Admin</small></span></a>
+<nav id="menu" hidden><button data-pergi="senarai">Permohonan</button><button data-pergi="fail" id="menu-fail">Rekod bank</button><button data-pergi="garisMasa" id="menu-masa" hidden>Garis masa</button><button data-pergi="dokumen" id="menu-dokumen" hidden>Dokumen</button><button data-pergi="melimpah" id="menu-melimpah" hidden>Solat melimpah</button><button id="keluar">Log keluar</button></nav>
+</header>
+<p id="contoh" hidden>Ini contoh. Semua nama dan rekod adalah rekaan, dan tiada emel dihantar.</p>
+<main id="isi" tabindex="-1"></main>
+<dialog id="tetingkap" aria-labelledby="tajuk-tetingkap"><div class="kepala"><h2 id="tajuk-tetingkap"></h2><button id="tutup">Tutup</button></div><div id="badan"></div></dialog>
+<div id="pesan" role="status" popover="manual"></div>
+<script src="tetapan.js"></script>
+<script src="bendahari.js?v=4"></script>
+</body>
+</html>
