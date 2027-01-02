@@ -253,18 +253,28 @@ const HAD_SLIP = 8 * 1024 * 1024;
 const borang = $('#borang-resit'), slip = $('#r-slip');
 // Laman sebenar tanpa pautan penyimpanan: butang disorok supaya tiada permohonan yang hilang
 const simulasi = !LAMAN_SEBENAR;
+// Selepas log masuk sebagai admin, muka depan kekal sama dan hanya bar ini ditambah. Dokumen tetap diminta daripada pelayan dengan sesi.
+function barAdmin() {
+  let s = {};
+  try { s = JSON.parse(sessionStorage.getItem('bendahari')) || {}; } catch { /* tiada sesi */ }
+  const ada = !!(s.token && s.dokumen && Date.now() - s.guna < 15 * 6e4), b = $('#bar-admin');
+  b.hidden = !ada;
+  $('b', b).textContent = ada ? s.nama + ', Admin' : '';
+  const m = $('.menu .masuk-ajk'); m.textContent = ada ? 'Admin' : 'Log masuk'; m.href = ada ? 'admin.html#dokumen' : 'admin.html';
+}
+barAdmin(); setInterval(barAdmin, 3e4); addEventListener('pageshow', barAdmin);
 if (!simulasi && !RESIT_API) $$('[data-resit], [data-ada-resit]').forEach(e => { e.hidden = true; });
 $('#pratonton-resit').hidden = !simulasi;
 // dibuka dalam bingkai (pautan Apps Script lama): log masuk di tab sendiri, dengan alamat laman kelihatan
-if (window.top !== window) $('.masuk-ajk').target = '_blank';
+if (window.top !== window) $$('.masuk-ajk').forEach(a => { a.target = '_blank'; });
 // Bingkai pratonton tidak boleh berpindah halaman, jadi contoh halaman Bendahari dibuka dalam tetingkap
-if (simulasi) $('.masuk-ajk').onclick = e => {
+if (simulasi) $$('.masuk-ajk').forEach(a => a.onclick = e => {
   e.preventDefault();
   const d = $('#halaman-ajk'), f = document.createElement('iframe');
   f.src = 'bendahari.html'; f.title = 'Halaman Bendahari';
   d.append(f); buka(d);
   d.addEventListener('close', () => f.remove(), { once: true });
-};
+});
 $$('[data-resit]').forEach(b => b.onclick = () => {
   tetapMenu(false);
   if (!$('#resit-berjaya').hidden) { $('#resit-berjaya').hidden = true; borang.hidden = false; }

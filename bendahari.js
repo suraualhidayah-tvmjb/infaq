@@ -116,7 +116,7 @@ function borangMasuk(makluman) {
     kerja(b, r, async () => {
       const pengguna = n.value.trim().toLowerCase(), h = await minta('masuk', { pengguna, kunci: await kunci(pengguna, k.value) });
       tukarSesi({ token: h.token, nama: h.nama, peranan: h.peranan, dokumen: !!h.dokumen, guna: Date.now() });
-      senarai();
+      selepasMasuk();
     });
   } }, el('h1', {}, 'Log masuk'), SIMULASI && el('p', { kelas: 'petunjuk' }, 'Nama pengguna dan kata laluan contoh sudah diisi. Tekan "Log masuk".'), ln, lk, tunjukKata(k), r, b,
   el('button', { kelas: 'pautan', type: 'button', onclick: lupa }, 'Lupa kata laluan')));
@@ -539,6 +539,15 @@ function bentang(semua, mula) {
 }
 
 /* mula */
+// admin.html#dokumen dan seterusnya: pautan terus daripada bar admin di muka depan
+const TUJU = { permohonan: senarai, rekod: fail, garismasa: garisMasa, dokumen, melimpah };
+const tuju = () => TUJU[location.hash.slice(1)];
+// Akaun yang melihat dokumen kembali ke muka depan; pautan dalam emel makluman (bendahari.html) terus ke permohonan
+function selepasMasuk() {
+  if (tuju()) tuju()();
+  else if (sesi.dokumen && /\/admin(\.html)?$/.test(location.pathname)) location.replace('index.html');
+  else senarai();
+}
 document.querySelectorAll('[data-pergi]').forEach(b => { b.onclick = () => ({ senarai, fail, garisMasa, dokumen, melimpah })[b.dataset.pergi](); });
 $('#keluar').onclick = async () => { try { await minta('keluar'); } catch { /* sesi sudah tamat */ } tukarSesi({}); borangMasuk('Anda telah log keluar.'); };
 setInterval(() => { if (sesi.token && Date.now() - sesi.guna > MINIT_SENYAP * 6e4) { tutup(); minta('keluar').catch(() => {}); tukarSesi({}); borangMasuk('Tiada aktiviti selama 15 minit. Sila log masuk semula.'); } }, 2e4);
@@ -552,6 +561,7 @@ setInterval(() => { if (sesi.token && Date.now() - sesi.guna > MINIT_SENYAP * 6e
   } else if (!RESIT_API) { papar(el('div', { kelas: 'kad masuk' }, el('h1', {}, 'Belum dibuka'), el('p', {}, 'Halaman ini belum disambungkan.'))); return; }
   const pautan = location.hash.match(/^#tetapkan=([a-z0-9]+\.[0-9a-f]+)$/);
   if (pautan) { history.replaceState(null, '', location.pathname); tukarSesi({}); borangTetapkan(pautan[1]); }
-  else if (sesi.token) senarai();
+  else if (sesi.token && location.hash === '#keluar') { try { await minta('keluar'); } catch { /* sesi sudah tamat */ } tukarSesi({}); location.replace('index.html'); }
+  else if (sesi.token) (tuju() || (sesi.dokumen ? garisMasa : senarai))();
   else borangMasuk();
 })();

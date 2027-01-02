@@ -28,15 +28,16 @@ if (location.hostname.endsWith('github.io') && KUTIPAN_API) {
 }
 setTimeout(function () { document.documentElement.classList.remove('muat'); }, 12000); // jaga-jaga jika skrip.js gagal dimuat
 </script>
-<link rel="stylesheet" href="gaya.css?v=f9">
+<link rel="stylesheet" href="gaya.css?v=f18">
 <link rel="stylesheet" href="muka.css?v=f16">
 </head>
 <body>
 <header class="atas"><div class="baris">
 <a class="jenama" href="#kutipan"><img src="gambar/logo.png" alt=""><span>Surau Al-Hidayah<small>TVETMARA Johor Bahru</small></span></a>
-<nav class="menu" id="menu" aria-label="Menu utama"><a href="#kutipan">Kutipan</a><a href="#plan">Plan 3D</a><a href="#video">Video</a><a href="#kerja">Garis masa</a><button data-resit>Minta resit</button><a class="butang emas" href="#infaq">Jom infaq</a></nav>
+<nav class="menu" id="menu" aria-label="Menu utama"><a href="#kutipan">Kutipan</a><a href="#plan">Plan 3D</a><a href="#video">Video</a><a href="#kerja">Garis masa</a><button data-resit>Minta resit</button><a class="butang masuk-ajk" href="admin.html" rel="nofollow" data-ada-resit>Log masuk</a><a class="butang emas" href="#infaq">Jom infaq</a></nav>
 <button id="buka-menu" aria-expanded="false" aria-controls="menu">Menu</button>
 </div></header>
+<nav class="bar-admin" id="bar-admin" aria-label="Menu admin" hidden><b></b><a href="admin.html#dokumen">Dokumen</a><a href="admin.html#garismasa">Garis masa + dokumen</a><a href="admin.html#melimpah">Gambar solat melimpah</a><a href="admin.html#permohonan">Permohonan resit</a><a href="admin.html#rekod">Rekod bank</a><a href="admin.html#keluar">Log keluar</a></nav>
 
 <header class="m-depan" id="kutipan">
   <div class="m-gambar"><picture><source media="(max-width: 799px)" srcset="gambar/hero-telefon.webp"><img src="gambar/hero.webp" alt="Surau Al-Hidayah TVETMARA Johor Bahru dengan bumbung hijau, dilihat dari halaman surau" width="1500" height="1200" fetchpriority="high"></picture></div>
@@ -191,6 +192,6 @@ setTimeout(function () { document.documentElement.classList.remove('muat'); }, 1
 <dialog id="lihat" aria-labelledby="tajuk-gambar"><div class="kepala"><h2 id="tajuk-gambar"></h2><button data-tutup>Tutup</button></div><p id="butiran-gambar"></p><div id="gambar-besar"></div></dialog>
 <dialog id="halaman-ajk" aria-label="Contoh halaman Bendahari"><div class="kepala"><h2>Contoh halaman Bendahari</h2><button data-tutup>Tutup</button></div></dialog>
 <div id="pesan" role="status" popover="manual"></div>
-<script src="skrip.js?v=f17"></script>
+<script src="skrip.js?v=f18"></script>
 </body>
 </html>
