@@ -91,6 +91,26 @@ dd.besar { font-size: 26px; line-height: 1.2; }
 .paparan td:first-child { white-space: nowrap; }
 .paparan th { position: sticky; top: 0; background: var(--gelap); color: #fff; }
 
+/* ruang pengurusan */
+.penuh { width: 100%; }
+.penuh + h2 { margin-top: 24px; }
+.paparan img { display: block; width: 100%; height: auto; }
+.galeri { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; margin-top: 20px; }
+.petak { display: grid; gap: 8px; align-content: start; text-align: left; font-weight: 600; font-size: 15px; }
+.bingkai { display: grid; place-items: center; aspect-ratio: 4 / 3; background: #c3d2bd; border-radius: 12px; overflow: hidden; font-weight: 400; }
+.bingkai img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pentas { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; background: #06170f; color: #fff; }
+.layar { position: relative; flex: 1; min-height: 0; overflow: auto; display: grid; place-items: safe center; outline: 0; }
+.layar canvas { display: block; }
+.layar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.layar img.lebar { position: static; height: auto; }
+.gagal { padding: 24px; text-align: center; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding: 8px 16px max(8px, env(safe-area-inset-bottom)); background: var(--gelap); }
+.bar .kawal { display: flex; flex-wrap: wrap; gap: 8px; }
+.bar button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1.5px solid #6f9480; font-weight: 600; }
+.bar .utama { background: var(--emas); border-color: var(--emas); color: var(--gelap); }
+.bar :focus-visible { outline-color: #fff; }
+
 dialog { width: min(620px, 100% - 32px); max-height: calc(100dvh - 32px); margin: auto; border: 0; border-radius: 16px; color: inherit; overflow: auto; overscroll-behavior: contain; }
 dialog.lebar { width: min(900px, 100% - 32px); }
 dialog::backdrop { background: rgba(4, 22, 14, .8); }
@@ -106,7 +126,10 @@ dialog::backdrop { background: rgba(4, 22, 14, .8); }
   main { width: calc(100% - 28px); margin: 20px auto 48px; }
   h1 { font-size: 28px; }
   header { flex-wrap: wrap; gap: 4px 20px; padding: 8px 16px 4px; }
-  header nav { width: 100%; justify-content: space-between; gap: 14px; }
+  header nav { width: 100%; flex-wrap: wrap; gap: 0 18px; }
+  .galeri { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .bar .kawal { width: 100%; }
+  .bar .kawal button { flex: auto; padding: 0 6px; font-size: 14px; }
   .kad { padding: 20px 18px; border-radius: 14px; }
   .butiran, .fail { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .senarai thead { display: none; }
@@ -127,3 +150,14 @@ dialog::backdrop { background: rgba(4, 22, 14, .8); }
   .tindakan .butang, .jauh.butang { width: 100%; }
   .paparan th, .paparan td { padding: 9px 7px; font-size: 14px; }
 }
+
+/* garis masa dengan dokumen */
+.masa{list-style:none;margin:22px 0 0;padding:0 0 0 22px;border-left:3px solid #cfe0c6}
+.masa li{position:relative;padding:0 0 26px}
+.masa li::before{content:"";position:absolute;left:-31px;top:4px;width:13px;height:13px;border-radius:50%;background:#17643a;border:2px solid #fff}
+.masa .bila{font-size:.875rem;font-weight:600;color:#17643a}
+.masa h2{margin:2px 0 4px}
+.masa .gambar{display:flex;gap:8px;margin-top:10px;max-width:560px}
+.masa .gambar img{flex:1 1 0;min-width:0;max-width:134px;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
+.masa .dok{display:grid;gap:8px;margin-top:10px;max-width:560px}
+.masa .item{background:#fff;margin-top:0}

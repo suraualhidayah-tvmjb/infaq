@@ -89,6 +89,7 @@ function papar(...isi) { giliran++; $('#isi').replaceChildren(...isi); scrollTo(
 function kepala(semasa) {
   $('#menu').hidden = !sesi.token;
   $('#menu-fail').hidden = sesi.peranan !== 'bendahari';
+  $('#menu-masa').hidden = $('#menu-dokumen').hidden = $('#menu-melimpah').hidden = !sesi.dokumen;
   $('#siapa').textContent = sesi.token ? sesi.nama : 'Halaman Bendahari';
   document.querySelectorAll('[data-pergi]').forEach(b => { if (b.dataset.pergi === semasa) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
 }
@@ -104,16 +105,17 @@ function medan(label, sifat) { const i = el('input', sifat); return [i, el('labe
 function tunjukKata(...i) { return el('label', { kelas: 'lihat' }, el('input', { type: 'checkbox', onchange: e => i.forEach(x => { x.type = e.target.checked ? 'text' : 'password'; }) }), 'Tunjukkan kata laluan'); }
 
 function borangMasuk(makluman) {
+  tamatBentang(); simpanFail.clear(); senaraiDokumen = null;
   kepala();
   const r = Ralat(), b = el('button', { kelas: 'butang', type: 'submit' }, 'Log masuk');
-  const [n, ln] = medan('Nama pengguna', { name: 'username', autocomplete: 'username', autocapitalize: 'none', spellcheck: false, required: true, value: SIMULASI ? 'bendahari' : '' });
+  const [n, ln] = medan('Nama pengguna', { name: 'username', autocomplete: 'username', autocapitalize: 'none', spellcheck: false, required: true, value: SIMULASI ? 'najib' : '' });
   const [k, lk] = medan('Kata laluan', { name: 'password', type: 'password', autocomplete: 'current-password', required: true, value: SIMULASI ? pelayanContoh.kata : '' });
   r.textContent = makluman || '';
   papar(el('form', { kelas: 'kad masuk', onsubmit: e => {
     e.preventDefault();
     kerja(b, r, async () => {
       const pengguna = n.value.trim().toLowerCase(), h = await minta('masuk', { pengguna, kunci: await kunci(pengguna, k.value) });
-      tukarSesi({ token: h.token, nama: h.nama, peranan: h.peranan, guna: Date.now() });
+      tukarSesi({ token: h.token, nama: h.nama, peranan: h.peranan, dokumen: !!h.dokumen, guna: Date.now() });
       senarai();
     });
   } }, el('h1', {}, 'Log masuk'), SIMULASI && el('p', { kelas: 'petunjuk' }, 'Nama pengguna dan kata laluan contoh sudah diisi. Tekan "Log masuk".'), ln, lk, tunjukKata(k), r, b,
@@ -342,8 +344,202 @@ async function lihatFail(kanan, f, excel) {
   } catch (e) { if (!e.luput && failSemasa === f.id) k.replaceChildren(el('p', { kelas: 'kosong ralat' }, e.message && !e.name.includes('Exception') ? e.message : 'Fail tidak dapat dipaparkan.')); }
 }
 
+/* ruang pengurusan: dokumen dalaman dan gambar solat melimpah (akaun tertentu sahaja, disemak oleh pelayan) */
+const simpanFail = new Map(); // fail yang sudah dibuka, dalam ingatan sahaja sehingga log keluar
+let senaraiDokumen = null, failDokumen;
+const tajukFail = n => n.replace(/\.(pdf|jpe?g|png)$/i, '').replace(/^(\d{4}-\d\d(-\d\d)?|\d{1,3}\s*[-.]?)\s+/, '').replace(/_/g, ' ');
+function ambilFail(f) {
+  if (!simpanFail.has(f.id)) {
+    const p = minta('bukaDokumen', { id: f.id, melimpah: f.melimpah });
+    simpanFail.set(f.id, p); p.catch(() => simpanFail.delete(f.id));
+  }
+  return simpanFail.get(f.id);
+}
+async function muatDokumen(nama, tajuk, lukis) {
+  kepala(nama);
+  const g = papar(memuat(tajuk));
+  try {
+    if (!senaraiDokumen) {
+      const d = await minta('dokumen');
+      d.melimpah.forEach(f => { f.melimpah = true; });
+      senaraiDokumen = d;
+    }
+  } catch (e) { if (!e.luput && g === giliran) papar(cubaLagi(e, () => muatDokumen(nama, tajuk, lukis))); return; }
+  if (g === giliran) lukis(senaraiDokumen, g);
+}
+const segarkan = f => el('button', { kelas: 'pautan jauh', onclick: () => { senaraiDokumen = null; simpanFail.clear(); f(); } }, 'Muat semula senarai');
+
+function dokumen() {
+  return muatDokumen('dokumen', 'Memuatkan senarai dokumen...', d => {
+    const semua = d.kumpulan.flatMap(k => k.fail), kanan = el('section', { kelas: 'kad' }, el('p', { kelas: 'kosong' }, 'Pilih satu dokumen untuk melihatnya.'));
+    const item = f => el('button', { kelas: 'item', 'aria-pressed': 'false', onclick: e => {
+      document.querySelectorAll('.item').forEach(x => x.setAttribute('aria-pressed', String(x === e.currentTarget)));
+      lihatDokumen(kanan, f, semua);
+    } }, el('b', {}, tajukFail(f.nama)), `${f.jenis === 'pdf' ? 'PDF' : 'Gambar'}, ${saiz(f.saiz)}`);
+    papar(el('div', { kelas: 'baris' }, el('h1', {}, 'Dokumen pengurusan'), segarkan(dokumen)), el('p', { kelas: 'nota' }, 'Hanya akaun ini boleh melihat bahagian ini.'),
+      semua.length ? el('div', { kelas: 'fail' }, el('section', { kelas: 'kad' }, el('button', { kelas: 'butang penuh', onclick: () => bentang(semua, 0) }, 'Bentang semua'), d.kumpulan.map(k => [el('h2', {}, tajukFail(k.nama)), k.fail.map(item)])), kanan)
+        : el('p', { kelas: 'kad kosong' }, 'Belum ada dokumen dalam folder Drive.'));
+  });
+}
+async function lihatDokumen(kanan, f, semua) {
+  failDokumen = f.id;
+  const k = el('div', { kelas: 'paparan', tabIndex: 0 }, el('p', { kelas: 'kosong' }, 'Memuatkan dokumen...')), turun = el('button', { kelas: 'butang garis' }, 'Muat turun');
+  turun.onclick = () => kerja(turun, null, async () => { const x = await minta('bukaDokumen', { id: f.id, muatTurun: true }); muatTurun(new Blob([baitAsal(x.isi)], { type: x.mime }), f.nama); });
+  kanan.replaceChildren(el('h2', {}, tajukFail(f.nama)), el('div', { kelas: 'baris', style: 'margin-top:12px' }, el('button', { kelas: 'butang', onclick: () => bentang(semua, semua.indexOf(f)) }, 'Bentang'), turun), k);
+  if (matchMedia('(max-width: 760px)').matches) kanan.scrollIntoView({ behavior: 'smooth' });
+  try {
+    const isi = await ambilFail(f);
+    if (failDokumen === f.id && k.isConnected) await lukisFail(k, isi);
+  } catch (e) { if (!e.luput && failDokumen === f.id) k.replaceChildren(el('p', { kelas: 'kosong ralat' }, 'Dokumen tidak dapat dipaparkan. Sila cuba lagi.')); }
+}
+
+function melimpah() {
+  return muatDokumen('melimpah', 'Memuatkan gambar...', async (d, g) => {
+    const semua = d.melimpah, kotak = semua.map((f, i) => el('button', { kelas: 'petak', onclick: () => bentang(semua, i) }, el('span', { kelas: 'bingkai' }), el('span', {}, tajukFail(f.nama))));
+    papar(el('div', { kelas: 'baris' }, el('h1', {}, 'Solat melimpah'), segarkan(melimpah)), el('p', { kelas: 'nota' }, `${semua.length} gambar. Hanya akaun ini boleh melihatnya.`),
+      semua.length ? el('button', { kelas: 'butang', style: 'margin-top:14px', onclick: () => bentang(semua, 0) }, 'Bentang semua') : '', el('div', { kelas: 'galeri' }, kotak));
+    const ini = giliran, baris = semua.map((f, i) => [f, i]);
+    const pekerja = async () => { // tiga serentak supaya pelayan tidak terbeban
+      for (let x; (x = baris.shift()) && ini === giliran;) {
+        const [f, i] = x, b = kotak[i].firstChild;
+        try { const s = await ambilFail(f); b.replaceChildren(el('img', { src: `data:${s.mime};base64,${s.isi}`, alt: '' })); }
+        catch (e) { if (e.luput) return; b.textContent = 'Gagal dimuatkan'; }
+      }
+    };
+    await Promise.all([pekerja(), pekerja(), pekerja()]);
+  });
+}
+
+/* garis masa dengan dokumen: langkah dari garis-masa.json awam, dokumen dari pelayan selepas log masuk.
+   Nama fail bermula dengan tarikh ("2026-12-16 Surat ..."). Dokumen masuk ke langkah yang tarikhnya sama (atau disebut dalam butirannya)
+   dan berkongsi perkataan; jika tiada, dokumen menjadi langkahnya sendiri pada tarikh itu. */
+const tarikhFail = n => (n.match(/^(\d{4}-\d\d(?:-\d\d)?)\s/) || [])[1] || '';
+const tarikhMasa = t => t.length > 7 ? tarikh(t) : BULAN[t.slice(5) - 1] + ' ' + t.slice(0, 4);
+const perkataan = t => new Set((t.toLowerCase().match(/[a-z]{5,}/g) || []).filter(x => !['surau', 'kerja', 'projek', 'surat'].includes(x)));
+function susunMasa(langkah, fail) {
+  const L = langkah.map(l => ({ ...l, dok: [] })), tanpa = [];
+  for (const f of fail) {
+    const t = tarikhFail(f.nama), w = [...perkataan(tajukFail(f.nama))];
+    if (!t) { tanpa.push(f); continue; }
+    const sebut = t.length > 7 ? new RegExp('(^|\\D)' + tarikh(t).replace(/ \d+$/, '') + '\\w*\\b') : null;
+    let terbaik = null, markah = 0;
+    for (const l of L) {
+      if (l.sendiri || !(l.tarikh === t || sebut && l.tarikh.slice(0, 4) === t.slice(0, 4) && sebut.test(l.butiran || ''))) continue;
+      const a = perkataan(l.tajuk), b = perkataan(l.butiran || ''), m = w.reduce((n, x) => n + (a.has(x) ? 2 : b.has(x) ? 1 : 0), 0);
+      if (m > markah) { markah = m; terbaik = l; }
+    }
+    terbaik = terbaik || L.find(l => l.sendiri && l.tarikh === t);
+    if (!terbaik) L.push(terbaik = { tarikh: t, tajuk: 'Dokumen', gambar: [], dok: [], sendiri: true });
+    terbaik.dok.push(f);
+  }
+  const kunci = l => l.tarikh.length > 7 ? l.tarikh : l.tarikh + '-99'; // bulan sahaja: selepas semua tarikh bulan itu
+  return [L.map((l, i) => [l, i]).sort(([a, i], [b, j]) => kunci(b).localeCompare(kunci(a)) || i - j).map(x => x[0]), tanpa];
+}
+function garisMasa() {
+  return muatDokumen('garisMasa', 'Memuatkan garis masa...', async (d, g) => {
+    let langkah;
+    try { const r = await fetch('garis-masa.json', { cache: 'no-store' }); if (!r.ok) throw 0; langkah = await r.json(); }
+    catch { if (g === giliran) papar(cubaLagi(new Error('Garis masa tidak dapat dimuatkan.'), garisMasa)); return; }
+    if (g !== giliran) return;
+    const [L, tanpa] = susunMasa(langkah, d.kumpulan.flatMap(k => k.fail)), urut = [...L].reverse().flatMap(l => l.dok).concat(tanpa); // bentang dari yang paling awal
+    const butang = f => el('button', { kelas: 'item', onclick: () => bentang(urut, urut.indexOf(f)) }, el('b', {}, tajukFail(f.nama)), `${f.jenis === 'pdf' ? 'PDF' : 'Gambar'}, ${saiz(f.saiz)}`);
+    const senaraiDok = k => k.length ? el('div', { kelas: 'dok' }, k.map(butang)) : null;
+    papar(el('div', { kelas: 'baris' }, el('h1', {}, 'Garis masa dan dokumen'), segarkan(garisMasa)), el('p', { kelas: 'nota' }, 'Dokumen hanya kelihatan dalam akaun ini. Garis masa di muka depan tidak menunjukkannya.'),
+      urut.length ? el('button', { kelas: 'butang', style: 'margin-top:14px', onclick: () => bentang(urut, 0) }, 'Bentang semua ikut tarikh') : el('p', { kelas: 'nota' }, 'Belum ada dokumen dalam folder Drive.'),
+      el('ol', { kelas: 'masa' }, L.map(l => el('li', {}, el('span', { kelas: 'bila' }, tarikhMasa(l.tarikh)), el('h2', {}, l.tajuk), l.butiran ? el('p', {}, l.butiran) : null,
+        (l.gambar || []).length ? el('div', { kelas: 'gambar' }, l.gambar.slice(0, 4).map(x => el('img', { src: x.replace(/^gambar\/(.+)\.\w+$/, 'gambar/kecil/$1.webp'), alt: '', loading: 'lazy' }))) : null, senaraiDok(l.dok)))),
+      tanpa.length ? el('section', {}, el('h2', {}, 'Tanpa tarikh'), senaraiDok(tanpa)) : '');
+  });
+}
+
+/* mod bentang: satu muka pada satu masa, memenuhi skrin */
+let bentangan = null;
+function tamatBentang() {
+  if (!bentangan) return;
+  const b = bentangan; bentangan = null;
+  clearInterval(b.jaga); document.removeEventListener('keydown', b.kekunci, true); removeEventListener('resize', b.saiz);
+  if (b.doc) b.doc.destroy();
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  b.pentas.remove(); document.querySelectorAll('body > header, main').forEach(x => { x.inert = false; }); document.body.style.overflow = '';
+  if (b.asal && b.asal.isConnected) b.asal.focus();
+}
+function bentang(semua, mula) {
+  tamatBentang();
+  const layar = el('div', { kelas: 'layar', tabIndex: 0 }), label = el('span', { kelas: 'label', role: 'status' });
+  const butang = (t, f, s) => el('button', { type: 'button', onclick: f, ...s }, t);
+  const b = { i: mula, muka: 1, jumlah: 1, lebar: false, asal: document.activeElement, guna: Date.now(), no: 0 };
+  const lebar = butang('Besarkan', () => { b.lebar = !b.lebar; lebar.textContent = b.lebar ? 'Satu muka' : 'Besarkan'; lukis(); });
+  b.pentas = el('div', { kelas: 'pentas', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Bentangan' }, layar,
+    el('div', { kelas: 'bar' }, label, el('span', { kelas: 'kawal' }, butang('Sebelum', () => gerak(-1)), butang('Seterusnya', () => gerak(1), { kelas: 'utama' }), lebar, butang('Tutup', tamatBentang))));
+  const hidup = no => bentangan === b && b.no === no;
+  async function lukis(akhir) {
+    const no = ++b.no, f = semua[b.i];
+    label.textContent = tajukFail(f.nama) + ', memuatkan...';
+    try {
+      if (b.fail !== f) {
+        b.muat = true;
+        const isi = await ambilFail(f);
+        if (!hidup(no)) return;
+        if (b.doc) b.doc.destroy();
+        b.doc = b.pdf = null; b.fail = null;
+        if (isi.mime === 'application/pdf') {
+          pdfjs = pdfjs || import(new URL('pdfjs/pdf.min.js', document.baseURI).href);
+          const L = await pdfjs;
+          L.GlobalWorkerOptions.workerSrc = new URL('pdfjs/pdf.worker.min.js', document.baseURI).href;
+          const tugas = L.getDocument({ data: baitAsal(isi.isi), isEvalSupported: false }), pdf = await tugas.promise;
+          if (!hidup(no)) { tugas.destroy(); return; }
+          b.doc = tugas; b.pdf = pdf; b.jumlah = pdf.numPages;
+        } else b.jumlah = 1;
+        b.fail = f; b.isi = isi; b.muat = false;
+        if (akhir) b.muka = b.jumlah;
+      }
+      const L = layar.clientWidth, T = layar.clientHeight;
+      let x;
+      if (b.pdf) {
+        const m = await b.pdf.getPage(b.muka), v0 = m.getViewport({ scale: 1 }), s = b.lebar ? L / v0.width : Math.min(L / v0.width, T / v0.height), v = m.getViewport({ scale: s * Math.min(2, devicePixelRatio || 1) });
+        x = el('canvas', { width: v.width, height: v.height, role: 'img', 'aria-label': 'Muka surat ' + b.muka, style: `width:${v0.width * s}px;height:${v0.height * s}px` });
+        await m.render({ canvasContext: x.getContext('2d'), viewport: v }).promise;
+      } else x = el('img', { src: `data:${b.isi.mime};base64,${b.isi.isi}`, alt: tajukFail(f.nama), kelas: b.lebar ? 'lebar' : '' });
+      if (!hidup(no)) return;
+      layar.replaceChildren(x); layar.scrollTop = 0;
+      label.textContent = tajukFail(f.nama) + (b.jumlah > 1 ? `, muka ${b.muka}/${b.jumlah}` : '') + (semua.length > 1 ? ` (${b.i + 1} daripada ${semua.length})` : '');
+      if (semua[b.i + 1]) ambilFail(semua[b.i + 1]).catch(() => {});
+    } catch (e) {
+      if (e.luput || !hidup(no)) return;
+      b.fail = null; b.jumlah = 1; b.muat = false; layar.replaceChildren(el('p', { kelas: 'gagal' }, 'Dokumen ini tidak dapat dipaparkan. Tekan "Seterusnya" untuk teruskan.')); label.textContent = tajukFail(f.nama);
+    }
+  }
+  function gerak(n) {
+    b.guna = Date.now();
+    if (b.muat) return; // tekan berulang semasa memuatkan tidak melangkau dokumen
+    if (b.fail === semua[b.i] && b.muka + n >= 1 && b.muka + n <= b.jumlah) { b.muka += n; return lukis(); }
+    if (!semua[b.i + n]) { label.textContent = n > 0 ? 'Ini yang terakhir.' : 'Ini yang pertama.'; return; }
+    b.i += n; b.muka = 1; return lukis(n < 0);
+  }
+  b.kekunci = e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Escape') tamatBentang();
+    else if (e.key === 'ArrowRight' || e.key === 'PageDown') gerak(1);
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') gerak(-1);
+    else if (e.key === 'Tab') { const t = [...b.pentas.querySelectorAll('button')], i = t.indexOf(document.activeElement); t[(i + (e.shiftKey ? -1 : 1) + t.length) % t.length].focus(); }
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  };
+  let tunda; b.saiz = () => { clearTimeout(tunda); tunda = setTimeout(() => bentangan === b && lukis(), 200); };
+  // Sesi log masuk tamat selepas 15 minit tanpa permintaan. Semasa membentang, kekalkan sesi sehingga sejam selepas muka terakhir ditukar.
+  b.jaga = setInterval(() => { if (Date.now() - b.guna < 36e5) minta('dokumen').catch(() => {}); }, 5 * 6e4);
+  bentangan = b;
+  document.addEventListener('keydown', b.kekunci, true); addEventListener('resize', b.saiz);
+  document.querySelectorAll('body > header, main').forEach(x => { x.inert = true; }); document.body.style.overflow = 'hidden';
+  document.body.append(b.pentas); layar.focus();
+  const penuh = b.pentas.requestFullscreen && b.pentas.requestFullscreen(); // iPhone tiada; paparan tetap memenuhi tetingkap
+  if (penuh) penuh.then(() => { b.penuh = true; }).catch(() => {});
+  b.pentas.addEventListener('fullscreenchange', () => { if (b.penuh && !document.fullscreenElement) tamatBentang(); });
+  lukis();
+}
+
 /* mula */
-document.querySelectorAll('[data-pergi]').forEach(b => { b.onclick = () => ({ senarai, fail })[b.dataset.pergi](); });
+document.querySelectorAll('[data-pergi]').forEach(b => { b.onclick = () => ({ senarai, fail, garisMasa, dokumen, melimpah })[b.dataset.pergi](); });
 $('#keluar').onclick = async () => { try { await minta('keluar'); } catch { /* sesi sudah tamat */ } tukarSesi({}); borangMasuk('Anda telah log keluar.'); };
 setInterval(() => { if (sesi.token && Date.now() - sesi.guna > MINIT_SENYAP * 6e4) { tutup(); minta('keluar').catch(() => {}); tukarSesi({}); borangMasuk('Tiada aktiviti selama 15 minit. Sila log masuk semula.'); } }, 2e4);
 
