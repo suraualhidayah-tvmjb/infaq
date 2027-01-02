@@ -89,7 +89,7 @@ function papar(...isi) { giliran++; $('#isi').replaceChildren(...isi); scrollTo(
 function kepala(semasa) {
   $('#menu').hidden = !sesi.token;
   $('#menu-fail').hidden = sesi.peranan !== 'bendahari';
-  $('#menu-dokumen').hidden = $('#menu-melimpah').hidden = !sesi.dokumen;
+  $('#menu-masa').hidden = $('#menu-dokumen').hidden = $('#menu-melimpah').hidden = !sesi.dokumen;
   $('#siapa').textContent = sesi.token ? sesi.nama + (sesi.dokumen ? ', Admin' : '') : 'Halaman Admin';
   document.querySelectorAll('[data-pergi]').forEach(b => { if (b.dataset.pergi === semasa) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
 }
@@ -105,7 +105,6 @@ function medan(label, sifat) { const i = el('input', sifat); return [i, el('labe
 function tunjukKata(...i) { return el('label', { kelas: 'lihat' }, el('input', { type: 'checkbox', onchange: e => i.forEach(x => { x.type = e.target.checked ? 'text' : 'password'; }) }), 'Tunjukkan kata laluan'); }
 
 function borangMasuk(makluman) {
-  if (bingkaiLihat) { parent.postMessage('sesi-tamat', location.origin); return; }
   tamatBentang(); simpanFail.clear(); senaraiDokumen = null;
   kepala();
   const r = Ralat(), b = el('button', { kelas: 'butang', type: 'submit' }, 'Log masuk');
@@ -348,8 +347,6 @@ async function lihatFail(kanan, f, excel) {
 /* ruang pengurusan: dokumen dalaman dan gambar solat melimpah (akaun tertentu sahaja, disemak oleh pelayan) */
 const simpanFail = new Map(); // fail yang sudah dibuka, dalam ingatan sahaja sehingga log keluar
 let senaraiDokumen = null, failDokumen;
-// admin.html#lihat dibuka dalam bingkai oleh garis masa di muka depan: terus ke mod bentang, tanpa menu
-const bingkaiLihat = parent !== window && location.hash === '#lihat';
 const tajukFail = n => n.replace(/\.(pdf|jpe?g|png)$/i, '').replace(/^(\d{4}-\d\d(-\d\d)?|\d{1,3}\s*[-.]?)\s+/, '').replace(/_/g, ' ');
 function ambilFail(f) {
   if (!simpanFail.has(f.id)) {
@@ -413,12 +410,53 @@ function melimpah() {
   });
 }
 
+/* garis masa dengan dokumen: langkah dari garis-masa.json awam, dokumen dari pelayan selepas log masuk.
+   Nama fail bermula dengan tarikh ("2026-12-16 Surat ..."). Dokumen masuk ke langkah yang tarikhnya sama (atau disebut dalam butirannya)
+   dan berkongsi perkataan; jika tiada, dokumen menjadi langkahnya sendiri pada tarikh itu. */
+const tarikhFail = n => (n.match(/^(\d{4}-\d\d(?:-\d\d)?)\s/) || [])[1] || '';
+const tarikhMasa = t => t.length > 7 ? tarikh(t) : BULAN[t.slice(5) - 1] + ' ' + t.slice(0, 4);
+const perkataan = t => new Set((t.toLowerCase().match(/[a-z]{5,}/g) || []).filter(x => !['surau', 'kerja', 'projek', 'surat'].includes(x)));
+function susunMasa(langkah, fail) {
+  const L = langkah.map(l => ({ ...l, dok: [] })), tanpa = [];
+  for (const f of fail) {
+    const t = tarikhFail(f.nama), w = [...perkataan(tajukFail(f.nama))];
+    if (!t) { tanpa.push(f); continue; }
+    const sebut = t.length > 7 ? new RegExp('(^|\\D)' + tarikh(t).replace(/ \d+$/, '') + '\\w*\\b') : null;
+    let terbaik = null, markah = 0;
+    for (const l of L) {
+      if (l.sendiri || !(l.tarikh === t || sebut && l.tarikh.slice(0, 4) === t.slice(0, 4) && sebut.test(l.butiran || ''))) continue;
+      const a = perkataan(l.tajuk), b = perkataan(l.butiran || ''), m = w.reduce((n, x) => n + (a.has(x) ? 2 : b.has(x) ? 1 : 0), 0);
+      if (m > markah) { markah = m; terbaik = l; }
+    }
+    terbaik = terbaik || L.find(l => l.sendiri && l.tarikh === t);
+    if (!terbaik) L.push(terbaik = { tarikh: t, tajuk: 'Dokumen', gambar: [], dok: [], sendiri: true });
+    terbaik.dok.push(f);
+  }
+  const kunci = l => l.tarikh.length > 7 ? l.tarikh : l.tarikh + '-99'; // bulan sahaja: selepas semua tarikh bulan itu
+  return [L.map((l, i) => [l, i]).sort(([a, i], [b, j]) => kunci(b).localeCompare(kunci(a)) || i - j).map(x => x[0]), tanpa];
+}
+function garisMasa() {
+  return muatDokumen('garisMasa', 'Memuatkan garis masa...', async (d, g) => {
+    let langkah;
+    try { const r = await fetch('garis-masa.json', { cache: 'no-store' }); if (!r.ok) throw 0; langkah = await r.json(); }
+    catch { if (g === giliran) papar(cubaLagi(new Error('Garis masa tidak dapat dimuatkan.'), garisMasa)); return; }
+    if (g !== giliran) return;
+    const [L, tanpa] = susunMasa(langkah, d.kumpulan.flatMap(k => k.fail)), urut = [...L].reverse().flatMap(l => l.dok).concat(tanpa); // bentang dari yang paling awal
+    const butang = f => el('button', { kelas: 'item', onclick: () => bentang(urut, urut.indexOf(f)) }, el('b', {}, tajukFail(f.nama)), `${f.jenis === 'pdf' ? 'PDF' : 'Gambar'}, ${saiz(f.saiz)}`);
+    const senaraiDok = k => k.length ? el('div', { kelas: 'dok' }, k.map(butang)) : null;
+    papar(el('div', { kelas: 'baris' }, el('h1', {}, 'Garis masa dan dokumen'), segarkan(garisMasa)), el('p', { kelas: 'nota' }, 'Dokumen hanya kelihatan dalam akaun ini. Garis masa di muka depan tidak menunjukkannya.'),
+      urut.length ? el('button', { kelas: 'butang', style: 'margin-top:14px', onclick: () => bentang(urut, 0) }, 'Bentang semua ikut tarikh') : el('p', { kelas: 'nota' }, 'Belum ada dokumen dalam folder Drive.'),
+      el('ol', { kelas: 'masa' }, L.map(l => el('li', {}, el('span', { kelas: 'bila' }, tarikhMasa(l.tarikh)), el('h2', {}, l.tajuk), l.butiran ? el('p', {}, l.butiran) : null,
+        (l.gambar || []).length ? el('div', { kelas: 'gambar' }, l.gambar.slice(0, 4).map(x => el('img', { src: x.replace(/^gambar\/(.+)\.\w+$/, 'gambar/kecil/$1.webp'), alt: '', loading: 'lazy' }))) : null, senaraiDok(l.dok)))),
+      tanpa.length ? el('section', {}, el('h2', {}, 'Tanpa tarikh'), senaraiDok(tanpa)) : '');
+  });
+}
+
 /* mod bentang: satu muka pada satu masa, memenuhi skrin */
 let bentangan = null;
 function tamatBentang() {
   if (!bentangan) return;
   const b = bentangan; bentangan = null;
-  if (bingkaiLihat) parent.postMessage('tutup-dokumen', location.origin);
   clearInterval(b.jaga); document.removeEventListener('keydown', b.kekunci, true); removeEventListener('resize', b.saiz);
   if (b.doc) b.doc.destroy();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -501,8 +539,8 @@ function bentang(semua, mula) {
 }
 
 /* mula */
-// admin.html#dokumen dan seterusnya: pautan terus daripada bar atas muka depan
-const TUJU = { permohonan: senarai, rekod: fail, dokumen, melimpah };
+// admin.html#dokumen dan seterusnya: pautan terus daripada bar admin di muka depan
+const TUJU = { permohonan: senarai, rekod: fail, garismasa: garisMasa, dokumen, melimpah };
 const tuju = () => TUJU[location.hash.slice(1)];
 // Akaun yang melihat dokumen kembali ke muka depan; pautan dalam emel makluman (bendahari.html) terus ke permohonan
 function selepasMasuk() {
@@ -510,7 +548,7 @@ function selepasMasuk() {
   else if (sesi.dokumen && /\/admin(\.html)?$/.test(location.pathname)) location.replace('index.html');
   else senarai();
 }
-document.querySelectorAll('[data-pergi]').forEach(b => { b.onclick = () => ({ senarai, fail, dokumen, melimpah })[b.dataset.pergi](); });
+document.querySelectorAll('[data-pergi]').forEach(b => { b.onclick = () => ({ senarai, fail, garisMasa, dokumen, melimpah })[b.dataset.pergi](); });
 $('#keluar').onclick = async () => { try { await minta('keluar'); } catch { /* sesi sudah tamat */ } tukarSesi({}); borangMasuk('Anda telah log keluar.'); };
 setInterval(() => { if (sesi.token && Date.now() - sesi.guna > MINIT_SENYAP * 6e4) { tutup(); minta('keluar').catch(() => {}); tukarSesi({}); borangMasuk('Tiada aktiviti selama 15 minit. Sila log masuk semula.'); } }, 2e4);
 
@@ -523,7 +561,7 @@ setInterval(() => { if (sesi.token && Date.now() - sesi.guna > MINIT_SENYAP * 6e
   } else if (!RESIT_API) { papar(el('div', { kelas: 'kad masuk' }, el('h1', {}, 'Belum dibuka'), el('p', {}, 'Halaman ini belum disambungkan.'))); return; }
   const pautan = location.hash.match(/^#tetapkan=([a-z0-9]+\.[0-9a-f]+)$/);
   if (pautan) { history.replaceState(null, '', location.pathname); tukarSesi({}); borangTetapkan(pautan[1]); }
-  else if (sesi.token && bingkaiLihat) { $('header').style.display = $('#isi').style.display = 'none'; bentang(parent.failDibuka, 0); }
-  else if (sesi.token) (tuju() || (sesi.dokumen ? dokumen : senarai))();
+  else if (sesi.token && location.hash === '#keluar') { try { await minta('keluar'); } catch { /* sesi sudah tamat */ } tukarSesi({}); location.replace('index.html'); }
+  else if (sesi.token) (tuju() || (sesi.dokumen ? garisMasa : senarai))();
   else borangMasuk();
 })();
