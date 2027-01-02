@@ -39,12 +39,7 @@ button { cursor: pointer; border: 0; background: none; touch-action: manipulatio
 .menu :is(a, button):not(.butang) { color: #fff; text-decoration: none; padding: 12px 0; border-bottom: 2px solid transparent; }
 .menu :is(a, button):not(.butang):hover { border-color: var(--emas); }
 .menu .masuk-ajk { background: none; border-color: var(--emas); color: var(--emas); white-space: nowrap; }
-.menu .masuk-ajk[hidden] { display: none; }
-.bar-admin { display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 8px 48px; background: #f6efd6; color: var(--gelap); font-size: 16px; }
-.bar-admin[hidden] { display: none; }
-.bar-admin b, .bar-admin a { padding: 8px 0; }
-.bar-admin a { color: var(--gelap); }
-.bar-admin b { margin-right: auto; }
+.menu [hidden] { display: none; }
 #buka-menu { display: none; }
 
 /* muka depan */
@@ -134,6 +129,11 @@ button { cursor: pointer; border: 0; background: none; touch-action: manipulatio
 .garis-masa li:nth-child(3n + 2) .muka { background: var(--emas); color: var(--gelap); }
 .garis-masa .muka.ada { padding: 0; }
 .garis-masa .muka img { height: 160px; }
+/* log masuk admin: butang gambar dan pautan dokumen dalam satu kad */
+.garis-masa .kad-dalam { display: flex; flex-direction: column; text-align: left; width: 100%; }
+.garis-masa .ada-dok .isi-kad { padding-bottom: 0; }
+.garis-masa .lihat-dok { align-self: flex-start; padding: 8px 16px 18px; min-height: 44px; text-align: left; font-size: 15px; font-weight: 600; color: var(--biru); text-decoration: underline; text-underline-offset: 3px; }
+#bingkai-dokumen { position: fixed; inset: 0; z-index: 100; width: 100%; height: 100%; border: 0; background: #06170f; }
 .garis-masa .isi-kad { display: block; padding: 14px 16px 18px; }
 .garis-masa .isi-kad b { display: block; font-size: 18px; line-height: 1.35; margin-bottom: 6px; }
 .garis-masa .isi-kad span { display: block; font-size: 16px; line-height: 1.45; color: var(--teks2); }
@@ -267,11 +267,15 @@ textarea { font: inherit; color: inherit; display: block; padding: 12px 14px; bo
   .jenama { white-space: nowrap; font-size: 18px; }
   .menu { gap: 14px; font-size: 15px; white-space: nowrap; }
   .menu .butang { padding: 0 14px; }
-  .bar-admin { padding: 8px 20px; gap: 4px 16px; font-size: 15px; }
 }
+@media (min-width: 900px) and (max-width: 1380px) { /* bar atas selepas log masuk ada dua pautan lagi */
+  .ada-sesi .atas .baris { padding: 0 20px; gap: 14px; }
+  .ada-sesi .jenama { white-space: nowrap; font-size: 18px; }
+  .ada-sesi .menu { gap: 15px; font-size: 15px; white-space: nowrap; }
+  .ada-sesi .menu .butang { padding: 0 12px; }
+}
+@media (min-width: 900px) and (max-width: 1040px) { .ada-sesi .jenama span { display: none; } }
 @media (max-width: 899px) {
-  .bar-admin { padding: 8px 20px; gap: 0 18px; }
-  .bar-admin b { flex-basis: 100%; }
   html { scroll-padding-top: 66px; }
   .isi { width: calc(100% - 40px); }
   section { padding: 56px 0; }
@@ -326,6 +330,9 @@ textarea { font: inherit; color: inherit; display: block; padding: 12px 14px; bo
   .garis-masa li::after { left: -11px; top: 4px; }
   .garis-masa .bila { padding-bottom: 8px; }
   .garis-masa .kad { flex-direction: row; min-height: 104px; }
+  .garis-masa .kad.ada-dok { flex-direction: column; }
+  .garis-masa .kad-dalam { flex-direction: row; min-height: 104px; }
+  .garis-masa .lihat-dok { padding: 10px 14px 14px; }
   .garis-masa .muka { display: none; }
   .garis-masa .muka.ada { display: block; order: 2; flex: 0 0 104px; height: auto; }
   .garis-masa .muka img { height: 100%; }
